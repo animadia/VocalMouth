@@ -21,6 +21,8 @@ public final class Settings {
     public static final String DEFAULT_TEXT = "Buat apa sarjana kalau ga makan";
     public static String text = DEFAULT_TEXT;
 
+    public static int ie = 5, uo = 4, m = 4, ng = 3;   // skala vokal moncong (%)
+
     private Settings() {}
 
     private static Path file() {
@@ -44,6 +46,10 @@ public final class Settings {
         lower = number(p, "lower", 30, 0, 90);
         z1 = number(p, "z1", 0, -8, 8);
         z2 = number(p, "z2", 0, -8, 8);
+        ie = number(p, "ie", 5, 0, 40);
+        uo = number(p, "uo", 4, 0, 40);
+        m = number(p, "m", 4, 0, 40);
+        ng = number(p, "ng", 3, 0, 40);
         text = p.getProperty("text", DEFAULT_TEXT);
         who = "cewe".equals(p.getProperty("who")) ? "cewe" : "cowo";
         x = number(p, "x", 0, -8, 8);
@@ -72,6 +78,10 @@ public final class Settings {
         p.setProperty("z2", "" + z2);
         p.setProperty("who", who);
         p.setProperty("text", text);
+        p.setProperty("ie", "" + ie);
+        p.setProperty("uo", "" + uo);
+        p.setProperty("m", "" + m);
+        p.setProperty("ng", "" + ng);
         p.setProperty("x", "" + x);
         p.setProperty("y", "" + y);
         p.setProperty("sensitivity", "" + sensitivity);

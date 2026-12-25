@@ -37,12 +37,17 @@ public final class SettingsScreen extends Screen {
         // kolom kanan: moncong furry
         column = 1;
         row = 0;
-        toggle(() -> "Mode: " + (Settings.furry ? "Furry" : "Pixel"), () -> Settings.furry = !Settings.furry);
+        toggle(() -> "Mode: " + (Settings.furry ? "Furry" : "Pixel"), () -> {
+            Settings.furry = !Settings.furry;
+            Settings.save();
+            rebuildWidgets();
+        });
         slider(Settings.upper, 0, 12, 1, v -> "Buka atas: " + v + "\u00b0", v -> Settings.upper = v);
         slider(Settings.lower, 0, 90, 5, v -> "Buka bawah: " + v + "\u00b0", v -> Settings.lower = v);
         step("Maju atas", () -> "" + Settings.z1 * .25f, d -> Settings.z1 = clamp(Settings.z1 + d, -8, 8));
         step("Maju bawah", () -> "" + Settings.z2 * .25f, d -> Settings.z2 = clamp(Settings.z2 + d, -8, 8));
-        toggle(() -> MuzzleModel.status.replace("Moncong: ", "Model: "), MuzzleModel::load);
+        add("Edit: " + (Settings.furry ? "Furry" : "Mulut"), left(), 150, () -> minecraft.setScreen(new EditScreen()));
+        row++;
 
         // baris bawah: teks tes
         int wide = width / 2 - 203;

@@ -1,4 +1,4 @@
-# VocalMouth 0.4.0 (Fabric, Minecraft 26.1.x)
+# VocalMouth 0.5.0 (Fabric, Minecraft 26.1.x)
 
 Tahap 1: mulut pixel bergerak mengikuti pesan chat. Hanya di sisi client.
 BELUM PERNAH DI-COMPILE. Kalau build gagal, kirim log errornya.
@@ -33,3 +33,7 @@ Di dunia singleplayer, pilih "Open to LAN" dulu supaya Simple Voice Chat tersamb
 Tekan K, ubah "Mode" ke Furry. Model bawaan sudah ada.
 Model sendiri: simpan sebagai config/moncong.bbmodel (kubus di grup grup1 dan grup2), lalu klik tombol "Model" di menu.
 Rotasi kubus Blockbench diabaikan. Moncong hanya terlihat pada karakter Anda sendiri.
+
+## Editor di dalam game (0.5.0)
+Di menu K, klik "Edit: Mulut" atau "Edit: Furry" (mengikuti Mode).
+Perubahan disimpan ke config/vocalmouth.json atau config/moncong.bbmodel (file lama jadi .bak).
