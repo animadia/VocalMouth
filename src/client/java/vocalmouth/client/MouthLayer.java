@@ -16,8 +16,6 @@ import net.minecraft.resources.Identifier;
 
 public final class MouthLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private static final Identifier WHITE = Identifier.fromNamespaceAndPath("vocalmouth", "textures/white.png");
-    /** Sedikit di depan wajah (wajah ada di z = -4). */
-    private static final float DEPTH = -4.02f;
 
     public MouthLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
         super(parent);
@@ -35,8 +33,10 @@ public final class MouthLayer extends RenderLayer<AvatarRenderState, PlayerModel
         int[] px = Mouths.pixels(frame, own);
         if (px == null) return;
         // Kisi: kiri = -3, atas = 3 pixel di atas dagu (y model ke bawah, dagu = 0).
-        float left = -3 + (own ? Mouths.offsetX : 0);
-        float top = -3 - (own ? Mouths.offsetY : 0);
+        float left = -3 + (own ? Mouths.offsetX + Settings.x * .25f : 0);
+        float top = -3 - (own ? Mouths.offsetY + Settings.y * .25f : 0);
+        // wajah ada di z = -4, lapisan rambut/topi di z = -4.5
+        float depth = Settings.front ? -4.52f : -4.02f;
 
         poseStack.pushPose();
         getParentModel().head.translateAndRotate(poseStack);
@@ -46,22 +46,22 @@ public final class MouthLayer extends RenderLayer<AvatarRenderState, PlayerModel
                 float x = left + (i % Mouths.W) * .5f;
                 float y = top + (i / Mouths.W) * .5f;
                 if (y >= 0) continue; // jangan lewat dagu
-                quad(pose, out, x / 16, y / 16, (x + .5f) / 16, (y + .5f) / 16, px[i], light);
+                quad(pose, out, x / 16, y / 16, (x + .5f) / 16, (y + .5f) / 16, px[i], light, depth);
             }
         });
         poseStack.popPose();
     }
 
     private static void quad(PoseStack.Pose pose, VertexConsumer out, float x1, float y1, float x2, float y2,
-            int argb, int light) {
-        vertex(pose, out, x1, y1, argb, light);
-        vertex(pose, out, x1, y2, argb, light);
-        vertex(pose, out, x2, y2, argb, light);
-        vertex(pose, out, x2, y1, argb, light);
+            int argb, int light, float depth) {
+        vertex(pose, out, x1, y1, argb, light, depth);
+        vertex(pose, out, x1, y2, argb, light, depth);
+        vertex(pose, out, x2, y2, argb, light, depth);
+        vertex(pose, out, x2, y1, argb, light, depth);
     }
 
-    private static void vertex(PoseStack.Pose pose, VertexConsumer out, float x, float y, int argb, int light) {
-        out.addVertex(pose, x, y, DEPTH / 16)
+    private static void vertex(PoseStack.Pose pose, VertexConsumer out, float x, float y, int argb, int light, float depth) {
+        out.addVertex(pose, x, y, depth / 16)
                 .setColor((argb >> 16) & 255, (argb >> 8) & 255, argb & 255, 255)
                 .setUv(.5f, .5f)
                 .setOverlay(OverlayTexture.NO_OVERLAY)

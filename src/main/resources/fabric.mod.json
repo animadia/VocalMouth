@@ -6,7 +6,11 @@
   "description": "Mulut bergerak mengikuti pesan chat.",
   "license": "CC0-1.0",
   "environment": "client",
-  "entrypoints": { "client": ["vocalmouth.client.VocalMouthClient"] },
+  "entrypoints": {
+    "client": ["vocalmouth.client.VocalMouthClient"],
+    "voicechat": ["vocalmouth.client.VoicePlugin"]
+  },
+  "suggests": { "voicechat": "*" },
   "mixins": [{ "config": "vocalmouth.client.mixins.json", "environment": "client" }],
   "depends": {
     "fabricloader": ">=0.20.1",

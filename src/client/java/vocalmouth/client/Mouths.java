@@ -19,7 +19,6 @@ public final class Mouths {
     private static final Map<String, int[]> BUILT_IN = new HashMap<>();
     private static final Map<String, int[]> OWN = new HashMap<>();
     private static final Set<String> WORDS = new HashSet<>();
-    public static String who = "cowo";
     public static float offsetX, offsetY;
 
     static {
@@ -79,7 +78,7 @@ public final class Mouths {
         if (!Files.exists(file)) return "Belum ada config/vocalmouth.json, memakai mulut bawaan.";
         try {
             JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-            JsonObject set = root.getAsJsonObject("D").getAsJsonObject(who);
+            JsonObject set = root.getAsJsonObject("D").getAsJsonObject(Settings.who);
             for (var entry : set.entrySet()) {
                 var list = entry.getValue().getAsJsonObject().getAsJsonArray("px");
                 if (list.size() != W * H) continue;
@@ -98,7 +97,7 @@ public final class Mouths {
                 if (cfg.has("x")) offsetX = cfg.get("x").getAsFloat();
                 if (cfg.has("y")) offsetY = cfg.get("y").getAsFloat();
             }
-            return "Config dimuat (" + who + ").";
+            return "Config dimuat (" + Settings.who + ").";
         } catch (IOException | RuntimeException e) {
             return "Config rusak: " + e.getMessage();
         }
