@@ -1,8 +1,13 @@
 package vocalmouth.client;
 
+import java.util.function.IntConsumer;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 
 public final class SettingsScreen extends Screen {
@@ -25,29 +30,56 @@ public final class SettingsScreen extends Screen {
         toggle(() -> "Di depan lapisan luar: " + onOff(Settings.front), () -> Settings.front = !Settings.front);
         step("Naik/turun", () -> "" + Settings.y * .25f, d -> Settings.y = clamp(Settings.y + d, -8, 8));
         step("Kiri/kanan", () -> "" + Settings.x * .25f, d -> Settings.x = clamp(Settings.x + d, -8, 8));
-        step("Sensitivitas", () -> "" + Settings.sensitivity,
-                d -> Settings.sensitivity = clamp(Settings.sensitivity + d, 1, 10));
-        step("Suku kata", () -> Settings.speed + " ms", d -> Settings.speed = clamp(Settings.speed + d * 20, 140, 500));
+        slider(Settings.sensitivity, 1, 10, 1, v -> "Sensitivitas: " + v, v -> Settings.sensitivity = v);
+        slider(Settings.speed, 140, 500, 20, v -> "Suku kata: " + v + " ms", v -> Settings.speed = v);
         toggle(this::micStatus, () -> {});
 
         // kolom kanan: moncong furry
         column = 1;
         row = 0;
         toggle(() -> "Mode: " + (Settings.furry ? "Furry" : "Pixel"), () -> Settings.furry = !Settings.furry);
-        step("Buka atas", () -> Settings.upper + "\u00b0", d -> Settings.upper = clamp(Settings.upper + d, 0, 12));
-        step("Buka bawah", () -> Settings.lower + "\u00b0", d -> Settings.lower = clamp(Settings.lower + d * 5, 0, 90));
+        slider(Settings.upper, 0, 12, 1, v -> "Buka atas: " + v + "\u00b0", v -> Settings.upper = v);
+        slider(Settings.lower, 0, 90, 5, v -> "Buka bawah: " + v + "\u00b0", v -> Settings.lower = v);
         step("Maju atas", () -> "" + Settings.z1 * .25f, d -> Settings.z1 = clamp(Settings.z1 + d, -8, 8));
         step("Maju bawah", () -> "" + Settings.z2 * .25f, d -> Settings.z2 = clamp(Settings.z2 + d, -8, 8));
         toggle(() -> MuzzleModel.status.replace("Moncong: ", "Model: "), MuzzleModel::load);
 
-        row = 7;
-        add("Tes kalimat", left(), 150, () -> {
+        // baris bawah: teks tes
+        int wide = width / 2 - 203;
+        EditBox input = new EditBox(font, wide, top() + 9 * 22, 406, 20, Component.literal("Teks tes"));
+        input.setMaxLength(200);
+        input.setValue(Settings.text);
+        input.setResponder(value -> Settings.text = value);
+        addRenderableWidget(input);
+        row = 10;
+        add("Tes", wide, 132, () -> {
             var self = minecraft.player;
-            if (self != null) Talking.say(self.getUUID(), "mama bangun pagi, bunga ungu");
-            onClose();
+            if (self != null) Talking.say(self.getUUID(), Settings.text);
         });
-        row = 8;
-        add("Selesai", left(), 150, this::onClose);
+        add("Kirim ke chat", wide + 137, 132, () -> {
+            var self = minecraft.player;
+            String message = Settings.text.strip();
+            if (self == null || message.isEmpty() || message.startsWith("/")) return;
+            self.connection.sendChat(message);
+            Talking.say(self.getUUID(), message);
+        });
+        add("Selesai", wide + 274, 132, this::onClose);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        var self = minecraft.player;
+        if (self == null) return;
+        // preview kepala: kepala mengikuti kursor
+        int x1 = width / 2 - 49, x2 = width / 2 + 49, y1 = top(), y2 = top() + 9 * 22 - 2;
+        graphics.fill(x1, y1, x2, y2, 0xC0101010);
+        InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, x1, y1, x2, y2, 130, .72f, mouseX, mouseY, self);
+    }
+
+    @Override
+    public void removed() {
+        Settings.save();
     }
 
     private String micStatus() {
@@ -56,11 +88,11 @@ public final class SettingsScreen extends Screen {
     }
 
     private int top() {
-        return Math.max(4, height / 2 - 100);
+        return Math.max(4, height / 2 - 120);
     }
 
     private int left() {
-        return width / 2 - 154 + column * 158;
+        return width / 2 - 203 + column * 256;
     }
 
     private Button add(String label, int x, int w, Runnable action) {
@@ -68,6 +100,11 @@ public final class SettingsScreen extends Screen {
                 .pos(x, top() + row * 22)
                 .size(w, 20)
                 .build());
+    }
+
+    private void slider(int start, int min, int max, int step, IntFunction<String> label, IntConsumer change) {
+        addRenderableWidget(new SettingSlider(left(), top() + row * 22, 150, start, min, max, step, label, change));
+        row++;
     }
 
     private void toggle(Supplier<String> label, Runnable action) {
@@ -79,7 +116,7 @@ public final class SettingsScreen extends Screen {
         row++;
     }
 
-    private void step(String name, Supplier<String> value, java.util.function.IntConsumer change) {
+    private void step(String name, Supplier<String> value, IntConsumer change) {
         Button label = add(name + ": " + value.get(), left() + 22, 106, () -> {});
         label.active = false;
         for (int direction : new int[] {-1, 1}) {
