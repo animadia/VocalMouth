@@ -35,6 +35,13 @@ public final class Talking {
         }
     }
 
+    /** Volume suara yang sedang terdengar dari pemain ini, atau -1 kalau tidak bersuara. */
+    public static float voiceLevel(UUID player) {
+        Sound sound = SOUNDS.get(player);
+        boolean active = Settings.voice && sound != null && System.currentTimeMillis() - sound.time() < 150 && sound.level() > .08f;
+        return active ? sound.level() : -1;
+    }
+
     public static void say(UUID player, String message) {
         var frames = Speech.frames(message, Mouths.words());
         if (!frames.isEmpty()) LINES.put(player, new Line(frames, System.currentTimeMillis()));

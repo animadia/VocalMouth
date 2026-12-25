@@ -10,7 +10,9 @@ import net.fabricmc.loader.api.FabricLoader;
 
 /** Pengaturan dari menu, disimpan di config/vocalmouth.properties. */
 public final class Settings {
-    public static boolean chat = true, voice = true, front = true;
+    public static boolean chat = true, voice = true, front = true, furry = false;
+    public static int upper = 8, lower = 30;      // batas buka moncong (derajat)
+    public static int z1 = 0, z2 = 0;            // maju/mundur, langkah seperempat pixel
     public static String who = "cowo";
     public static int x = 0, y = 0;            // langkah seperempat pixel, y positif = naik
     public static int sensitivity = 5;         // 1..10
@@ -34,6 +36,11 @@ public final class Settings {
         chat = Boolean.parseBoolean(p.getProperty("chat", "true"));
         voice = Boolean.parseBoolean(p.getProperty("voice", "true"));
         front = Boolean.parseBoolean(p.getProperty("front", "true"));
+        furry = Boolean.parseBoolean(p.getProperty("furry", "false"));
+        upper = number(p, "upper", 8, 0, 12);
+        lower = number(p, "lower", 30, 0, 90);
+        z1 = number(p, "z1", 0, -8, 8);
+        z2 = number(p, "z2", 0, -8, 8);
         who = "cewe".equals(p.getProperty("who")) ? "cewe" : "cowo";
         x = number(p, "x", 0, -8, 8);
         y = number(p, "y", 0, -8, 8);
@@ -54,6 +61,11 @@ public final class Settings {
         p.setProperty("chat", "" + chat);
         p.setProperty("voice", "" + voice);
         p.setProperty("front", "" + front);
+        p.setProperty("furry", "" + furry);
+        p.setProperty("upper", "" + upper);
+        p.setProperty("lower", "" + lower);
+        p.setProperty("z1", "" + z1);
+        p.setProperty("z2", "" + z2);
         p.setProperty("who", who);
         p.setProperty("x", "" + x);
         p.setProperty("y", "" + y);
