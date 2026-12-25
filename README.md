@@ -1,4 +1,4 @@
-# VocalMouth 0.3.0 (Fabric, Minecraft 26.1.x)
+# VocalMouth 0.4.0 (Fabric, Minecraft 26.1.x)
 
 Tahap 1: mulut pixel bergerak mengikuti pesan chat. Hanya di sisi client.
 BELUM PERNAH DI-COMPILE. Kalau build gagal, kirim log errornya.

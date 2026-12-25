@@ -18,6 +18,9 @@ public final class Settings {
     public static int sensitivity = 5;         // 1..10
     public static int speed = 260;             // milidetik per suku kata
 
+    public static final String DEFAULT_TEXT = "Buat apa sarjana kalau ga makan";
+    public static String text = DEFAULT_TEXT;
+
     private Settings() {}
 
     private static Path file() {
@@ -41,6 +44,7 @@ public final class Settings {
         lower = number(p, "lower", 30, 0, 90);
         z1 = number(p, "z1", 0, -8, 8);
         z2 = number(p, "z2", 0, -8, 8);
+        text = p.getProperty("text", DEFAULT_TEXT);
         who = "cewe".equals(p.getProperty("who")) ? "cewe" : "cowo";
         x = number(p, "x", 0, -8, 8);
         y = number(p, "y", 0, -8, 8);
@@ -67,6 +71,7 @@ public final class Settings {
         p.setProperty("z1", "" + z1);
         p.setProperty("z2", "" + z2);
         p.setProperty("who", who);
+        p.setProperty("text", text);
         p.setProperty("x", "" + x);
         p.setProperty("y", "" + y);
         p.setProperty("sensitivity", "" + sensitivity);
