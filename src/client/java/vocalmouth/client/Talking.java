@@ -5,16 +5,35 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import vocalmouth.core.Speech;
+import vocalmouth.core.Viseme;
 
 /** Siapa yang sedang "bicara" dan bentuk mulutnya saat ini. */
 public final class Talking {
-    private static final float UNIT_MS = 260f;
+    private record Sound(float level, long time) {}
+
+    private static final Map<UUID, Sound> SOUNDS = new ConcurrentHashMap<>();
+    /** Volume mikrofon terakhir milik sendiri (0..1), ditampilkan di menu. */
+    public static volatile float lastLevel;
+    public static volatile long lastHeard;
 
     private record Line(List<Speech.Frame> frames, long start) {}
 
     private static final Map<UUID, Line> LINES = new ConcurrentHashMap<>();
 
     private Talking() {}
+
+    public static void hear(UUID player, short[] audio) {
+        if (audio == null || audio.length == 0) return;
+        double sum = 0;
+        for (short s : audio) sum += (double) s * s;
+        float level = (float) Math.min(1, Math.sqrt(sum / audio.length) / 32768 * Settings.sensitivity * 2);
+        SOUNDS.put(player, new Sound(level, System.currentTimeMillis()));
+        var self = net.minecraft.client.Minecraft.getInstance().player;
+        if (self != null && self.getUUID().equals(player)) {
+            lastLevel = level;
+            lastHeard = System.currentTimeMillis();
+        }
+    }
 
     public static void say(UUID player, String message) {
         var frames = Speech.frames(message, Mouths.words());
@@ -23,9 +42,14 @@ public final class Talking {
 
     /** null kalau pemain sedang diam, sehingga wajah skin asli terlihat. */
     public static Speech.Frame current(UUID player) {
+        Sound sound = SOUNDS.get(player);
+        if (Settings.voice && sound != null && System.currentTimeMillis() - sound.time() < 150 && sound.level() > .08f) {
+            Viseme shape = sound.level() < .25f ? Viseme.LAIN : sound.level() < .55f ? Viseme.E : Viseme.A;
+            return new Speech.Frame(shape, null, 1f);
+        }
         Line line = LINES.get(player);
         if (line == null) return null;
-        float t = (System.currentTimeMillis() - line.start()) / UNIT_MS;
+        float t = (System.currentTimeMillis() - line.start()) / Settings.speed;
         for (Speech.Frame f : line.frames()) {
             if (t < f.length()) return f;
             t -= f.length();
