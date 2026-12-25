@@ -13,6 +13,9 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import vocalmouth.core.Muzzle;
+import vocalmouth.core.MuzzlePose;
+import vocalmouth.core.Viseme;
 
 public final class MouthLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private static final Identifier WHITE = Identifier.fromNamespaceAndPath("vocalmouth", "textures/white.png");
@@ -26,10 +29,15 @@ public final class MouthLayer extends RenderLayer<AvatarRenderState, PlayerModel
             float limbAngle, float limbDistance) {
         UUID id = ((FabricRenderState) state).getData(VocalMouthClient.PLAYER_ID);
         if (id == null) return;
-        var frame = Talking.current(id);
-        if (frame == null) return;
         var self = Minecraft.getInstance().player;
         boolean own = self != null && self.getUUID().equals(id);
+        // moncong hanya untuk diri sendiri: konfigurasinya tidak terkirim ke pemain lain
+        if (own && Settings.furry) {
+            muzzle(poseStack, collector, light, id);
+            return;
+        }
+        var frame = Talking.current(id);
+        if (frame == null) return;
         int[] px = Mouths.pixels(frame, own);
         if (px == null) return;
         // Kisi: kiri = -3, atas = 3 pixel di atas dagu (y model ke bawah, dagu = 0).
@@ -47,6 +55,45 @@ public final class MouthLayer extends RenderLayer<AvatarRenderState, PlayerModel
                 float y = top + (i / Mouths.W) * .5f;
                 if (y >= 0) continue; // jangan lewat dagu
                 quad(pose, out, x / 16, y / 16, (x + .5f) / 16, (y + .5f) / 16, px[i], light, depth);
+            }
+        });
+        poseStack.popPose();
+    }
+
+    private float open;
+    private long lastDraw;
+
+    private void muzzle(PoseStack poseStack, SubmitNodeCollector collector, int light, UUID id) {
+        var frame = Talking.current(id);
+        float voice = Talking.voiceLevel(id);
+        Viseme shape = voice >= 0 ? Viseme.A : frame != null ? frame.viseme() : Viseme.DIAM;
+        float target = voice >= 0 ? voice : shape.open;
+        long now = System.currentTimeMillis();
+        open += (target - open) * (float) (1 - Math.exp(-(now - lastDraw) / 50.0));
+        lastDraw = now;
+        MuzzlePose pose = MuzzlePose.of(shape, open, Settings.upper, Settings.lower, MuzzlePose.Scales.DEFAULT);
+        float z1 = Settings.z1 * .25f, z2 = Settings.z2 * .25f;
+        var quads = MuzzleModel.quads;
+
+        poseStack.pushPose();
+        getParentModel().head.translateAndRotate(poseStack);
+        collector.order(1).submitCustomGeometry(poseStack, RenderTypes.armorCutoutNoCull(WHITE), (matrix, out) -> {
+            // bagian dalam mulut
+            if (pose.lowerDeg() > .5f) {
+                quad(matrix, out, -1.3f / 16, -1.8f / 16, 1.3f / 16, 0, 0xFF3A0D0A, light, -4.55f);
+            }
+            for (var q : quads) {
+                float[] n = q.normal();
+                for (int i = 0; i < 4; i++) {
+                    float[] p = Muzzle.move(q.group(), q.points()[i * 3], q.points()[i * 3 + 1], q.points()[i * 3 + 2],
+                            pose, z1, z2);
+                    out.addVertex(matrix, p[0] / 16, p[1] / 16, p[2] / 16)
+                            .setColor((q.argb() >> 16) & 255, (q.argb() >> 8) & 255, q.argb() & 255, 255)
+                            .setUv(.5f, .5f)
+                            .setOverlay(OverlayTexture.NO_OVERLAY)
+                            .setLight(light)
+                            .setNormal(matrix, n[0], n[1], n[2]);
+                }
             }
         });
         poseStack.popPose();

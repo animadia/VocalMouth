@@ -24,6 +24,7 @@ public final class VocalMouthClient implements ClientModInitializer {
     public void onInitializeClient() {
         Settings.load();
         Mouths.load();
+        MuzzleModel.load();
 
         var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("vocalmouth", "main"));
         var menu = KeyMappingHelper.registerKeyMapping(
@@ -44,7 +45,7 @@ public final class VocalMouthClient implements ClientModInitializer {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> {
             var root = ClientCommands.literal("vm")
                     .then(ClientCommands.literal("muat").executes(c -> {
-                        c.getSource().sendFeedback(Component.literal(Mouths.load()));
+                        c.getSource().sendFeedback(Component.literal(Mouths.load() + " " + MuzzleModel.load()));
                         return 1;
                     }))
                     .then(ClientCommands.literal("tes")
