@@ -37,9 +37,20 @@ public final class Talking {
 
     /** Volume suara yang sedang terdengar dari pemain ini, atau -1 kalau tidak bersuara. */
     public static float voiceLevel(UUID player) {
+        if (player.equals(previewPlayer)) return -1;
         Sound sound = SOUNDS.get(player);
         boolean active = Settings.voice && sound != null && System.currentTimeMillis() - sound.time() < 150 && sound.level() > .08f;
         return active ? sound.level() : -1;
+    }
+
+    /** Dipakai layar edit: paksa bentuk tertentu pada diri sendiri. null = tidak dipaksa. */
+    public static UUID previewPlayer;
+    public static Speech.Frame previewFrame;
+    public static float previewOpen;
+
+    public static void stopPreview() {
+        previewPlayer = null;
+        previewFrame = null;
     }
 
     public static void say(UUID player, String message) {
@@ -49,6 +60,7 @@ public final class Talking {
 
     /** null kalau pemain sedang diam, sehingga wajah skin asli terlihat. */
     public static Speech.Frame current(UUID player) {
+        if (player.equals(previewPlayer)) return previewFrame;
         Sound sound = SOUNDS.get(player);
         if (Settings.voice && sound != null && System.currentTimeMillis() - sound.time() < 150 && sound.level() > .08f) {
             Viseme shape = sound.level() < .25f ? Viseme.LAIN : sound.level() < .55f ? Viseme.E : Viseme.A;

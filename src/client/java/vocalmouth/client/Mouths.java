@@ -1,10 +1,12 @@
 package vocalmouth.client;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -58,6 +60,57 @@ public final class Mouths {
     }
 
     public static Set<String> words() { return WORDS; }
+
+    /** Salinan gambar yang bisa diedit: milik sendiri, atau bawaan, atau kosong. */
+    public static int[] editable(String name) {
+        int[] px = OWN.get(name);
+        if (px == null) px = BUILT_IN.get(name);
+        return px == null ? new int[W * H] : px.clone();
+    }
+
+    public static void set(String name, int[] px) { OWN.put(name, px.clone()); }
+
+    public static void reset(String name) { OWN.remove(name); }
+
+    public static void addWord(String word) { WORDS.add(word); }
+
+    public static void removeWord(String word) {
+        WORDS.remove(word);
+        OWN.remove(word);
+    }
+
+    /** Menulis gambar set saat ini ke config/vocalmouth.json (format sama dengan halaman uji). */
+    public static boolean save() {
+        Path file = FabricLoader.getInstance().getConfigDir().resolve("vocalmouth.json");
+        try {
+            JsonObject root = new JsonObject();
+            if (Files.exists(file)) {
+                try {
+                    root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                } catch (RuntimeException broken) {
+                    Files.copy(file, file.resolveSibling("vocalmouth.json.bak"), StandardCopyOption.REPLACE_EXISTING);
+                }
+            }
+            if (!root.has("D")) root.add("D", new JsonObject());
+            JsonObject set = new JsonObject();
+            for (var entry : OWN.entrySet()) {
+                JsonArray list = new JsonArray();
+                for (int argb : entry.getValue()) list.add(argb == 0 ? "" : String.format("#%06x", argb & 0xFFFFFF));
+                JsonObject shape = new JsonObject();
+                shape.addProperty("d", 0);
+                shape.add("px", list);
+                set.add(entry.getKey().equals("LAIN") ? "lain" : entry.getKey(), shape);
+            }
+            root.getAsJsonObject("D").add(Settings.who, set);
+            JsonArray words = new JsonArray();
+            WORDS.forEach(words::add);
+            root.add("words", words);
+            Files.writeString(file, root.toString());
+            return true;
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+    }
 
     /** own = pemain ini sendiri, memakai gambar dari config kalau ada. */
     public static int[] pixels(Speech.Frame frame, boolean own) {

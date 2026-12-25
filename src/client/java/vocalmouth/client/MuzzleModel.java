@@ -5,23 +5,28 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
 import vocalmouth.core.Muzzle;
 
-/** Memuat config/moncong.bbmodel, atau model bawaan kalau tidak ada. */
+/** Memuat dan menyimpan config/moncong.bbmodel; model bawaan kalau file tidak ada. */
 public final class MuzzleModel {
+    public static List<Muzzle.Cube> cubes = List.of();
     public static volatile List<Muzzle.Quad> quads = List.of();
     public static String status = "";
 
     private MuzzleModel() {}
 
+    private static Path file() {
+        return FabricLoader.getInstance().getConfigDir().resolve("moncong.bbmodel");
+    }
+
     public static String load() {
-        Path file = FabricLoader.getInstance().getConfigDir().resolve("moncong.bbmodel");
-        if (Files.exists(file)) {
+        if (Files.exists(file())) {
             try {
-                if (Files.size(file) > 4_000_000) throw new IOException("file lebih dari 4 MB");
-                quads = Muzzle.read(Files.readString(file));
+                if (Files.size(file()) > 4_000_000) throw new IOException("file lebih dari 4 MB");
+                use(Muzzle.load(Files.readString(file())));
                 return status = "Moncong: file sendiri";
             } catch (IOException | RuntimeException e) {
                 loadBuiltIn();
@@ -32,11 +37,34 @@ public final class MuzzleModel {
         return status = "Moncong: bawaan";
     }
 
-    private static void loadBuiltIn() {
+    public static void loadBuiltIn() {
         try (InputStream in = MuzzleModel.class.getResourceAsStream("/assets/vocalmouth/moncong.bbmodel")) {
-            quads = Muzzle.read(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            use(Muzzle.load(new String(in.readAllBytes(), StandardCharsets.UTF_8)));
         } catch (IOException | RuntimeException e) {
-            quads = List.of();
+            use(List.of());
+        }
+    }
+
+    private static void use(List<Muzzle.Cube> list) {
+        cubes = list;
+        rebuild();
+    }
+
+    public static void rebuild() {
+        quads = Muzzle.quads(cubes);
+    }
+
+    /** File lama disalin ke moncong.bbmodel.bak sebelum ditimpa. */
+    public static boolean save() {
+        try {
+            if (Files.exists(file())) {
+                Files.copy(file(), file().resolveSibling("moncong.bbmodel.bak"), StandardCopyOption.REPLACE_EXISTING);
+            }
+            Files.writeString(file(), Muzzle.save(cubes));
+            status = "Moncong: file sendiri";
+            return true;
+        } catch (IOException | RuntimeException e) {
+            return false;
         }
     }
 }

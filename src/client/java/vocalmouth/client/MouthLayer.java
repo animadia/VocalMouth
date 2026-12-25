@@ -67,11 +67,11 @@ public final class MouthLayer extends RenderLayer<AvatarRenderState, PlayerModel
         var frame = Talking.current(id);
         float voice = Talking.voiceLevel(id);
         Viseme shape = voice >= 0 ? Viseme.A : frame != null ? frame.viseme() : Viseme.DIAM;
-        float target = voice >= 0 ? voice : shape.open;
+        float target = voice >= 0 ? voice : id.equals(Talking.previewPlayer) ? Talking.previewOpen : shape.open;
         long now = System.currentTimeMillis();
         open += (target - open) * (float) (1 - Math.exp(-(now - lastDraw) / 50.0));
         lastDraw = now;
-        MuzzlePose pose = MuzzlePose.of(shape, open, Settings.upper, Settings.lower, MuzzlePose.Scales.DEFAULT);
+        MuzzlePose pose = MuzzlePose.of(shape, open, Settings.upper, Settings.lower, new MuzzlePose.Scales(Settings.ie, Settings.uo, Settings.m, Settings.ng));
         float z1 = Settings.z1 * .25f, z2 = Settings.z2 * .25f;
         var quads = MuzzleModel.quads;
 
