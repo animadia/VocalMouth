@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "vocalmouth",
+  "version": "${version}",
+  "name": "VocalMouth",
+  "description": "Mulut bergerak mengikuti pesan chat.",
+  "license": "CC0-1.0",
+  "environment": "client",
+  "entrypoints": { "client": ["vocalmouth.client.VocalMouthClient"] },
+  "mixins": [{ "config": "vocalmouth.client.mixins.json", "environment": "client" }],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

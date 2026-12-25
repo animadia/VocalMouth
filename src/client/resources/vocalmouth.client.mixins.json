@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "vocalmouth.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["RenderStateMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

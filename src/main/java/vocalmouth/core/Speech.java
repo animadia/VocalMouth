@@ -1,0 +1,77 @@
+package vocalmouth.core;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** Mengubah pesan chat menjadi urutan bentuk mulut per suku kata. */
+public final class Speech {
+    /** length dalam satuan "satu suku kata". special = null kalau bukan kata khusus. */
+    public record Frame(Viseme viseme, String special, float length) {}
+
+    private static final Pattern WORD = Pattern.compile("[a-z]+");
+    private static final Pattern UNIT = Pattern.compile("ng|ny|[a-z]");
+
+    private Speech() {}
+
+    public static List<List<String>> syllables(String word) {
+        List<String> u = new ArrayList<>();
+        Matcher m = UNIT.matcher(word.toLowerCase(Locale.ROOT));
+        while (m.find()) u.add(m.group());
+        List<Integer> vowels = new ArrayList<>();
+        for (int i = 0; i < u.size(); i++) if (isVowel(u.get(i))) vowels.add(i);
+        List<List<String>> out = new ArrayList<>();
+        int start = 0;
+        for (int k = 0; k + 1 < vowels.size(); k++) {
+            int gap = vowels.get(k + 1) - vowels.get(k) - 1;
+            int cut = vowels.get(k) + 1 + (gap > 1 ? 1 : 0);
+            out.add(u.subList(start, cut));
+            start = cut;
+        }
+        if (!u.isEmpty()) out.add(u.subList(start, u.size()));
+        return out;
+    }
+
+    public static List<Frame> frames(String message, Set<String> specialWords) {
+        List<Frame> out = new ArrayList<>();
+        Matcher words = WORD.matcher(message.toLowerCase(Locale.ROOT));
+        while (words.find()) {
+            if (!out.isEmpty()) out.add(new Frame(Viseme.DIAM, null, .5f));
+            String word = words.group();
+            if (specialWords.contains(word)) {
+                out.add(new Frame(Viseme.DIAM, word, 1.5f));
+                continue;
+            }
+            for (List<String> s : syllables(word)) addSyllable(out, s);
+        }
+        return out;
+    }
+
+    private static void addSyllable(List<Frame> out, List<String> s) {
+        int i = 0;
+        while (i < s.size() && !isVowel(s.get(i))) i++;
+        String end = s.get(s.size() - 1);
+        if (i == s.size()) {
+            out.add(new Frame(shape(end), null, 1f));
+            return;
+        }
+        if (s.subList(0, i).stream().anyMatch(Speech::isLips)) out.add(new Frame(Viseme.MPB, null, .3f));
+        else if (i > 0) out.add(new Frame(Viseme.LAIN, null, .2f));
+        boolean coda = i < s.size() - 1 && (end.equals("ng") || isLips(end));
+        out.add(new Frame(shape(s.get(i)), null, coda ? .6f : 1f));
+        if (coda) out.add(new Frame(shape(end), null, .5f));
+    }
+
+    private static boolean isVowel(String c) { return c.length() == 1 && "aiueo".contains(c); }
+
+    private static boolean isLips(String c) { return c.length() == 1 && "mpb".contains(c); }
+
+    private static Viseme shape(String c) {
+        if (isVowel(c)) return Viseme.valueOf(c.toUpperCase(Locale.ROOT));
+        if (isLips(c)) return Viseme.MPB;
+        return c.equals("ng") ? Viseme.NG : Viseme.LAIN;
+    }
+}
