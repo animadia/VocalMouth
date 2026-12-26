@@ -4,7 +4,7 @@
   "version": "${version}",
   "name": "VocalMouth",
   "description": "Animated mouths and furry muzzles driven by chat and Simple Voice Chat.",
-  "authors": ["Augies1808"],
+  "authors": ["Augies1808 (prompts)", "Claude Sonnet 5.6"],
   "contact": { "homepage": "https://www.youtube.com/@Augies1808" },
   "icon": "assets/vocalmouth/icon.png",
   "license": "CC0-1.0",
