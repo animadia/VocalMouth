@@ -1,38 +1,46 @@
 package vocalmouth.forge;
 
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraftforge.client.event.ClientChatReceivedEvent;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.client.event.RegisterClientCommandsEvent;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.event.TickEvent;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.loading.FMLPaths;
-import vocalmouth.client.MouthLayer;
-import vocalmouth.client.VocalMouth;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.network.Channel;
+import net.minecraftforge.network.ChannelBuilder;
+import net.minecraftforge.network.PacketDistributor;
+import vocalmouth.client.Sync;
+import vocalmouth.net.ProfilePayload;
+import vocalmouth.net.Relay;
 
 @Mod("vocalmouth")
 public final class VocalMouthForge {
+    static final Channel<CustomPacketPayload> CHANNEL = ChannelBuilder
+            .named(ProfilePayload.TYPE.id())
+            .optional()
+            .payloadChannel()
+            .any()
+            .bidirectional()
+            .add(ProfilePayload.TYPE, ProfilePayload.CODEC, VocalMouthForge::receive)
+            .build();
+
     public VocalMouthForge() {
-        VocalMouth.init(FMLPaths.CONFIGDIR.get());
+        if (FMLEnvironment.dist == Dist.CLIENT) VocalMouthForgeClient.init();
+    }
 
-        var category = KeyMapping.Category.register(VocalMouth.id("main"));
-        var menu = VocalMouth.menuKey(category);
-        RegisterKeyMappingsEvent.BUS.addListener(event -> event.register(menu));
-        EntityRenderersEvent.AddLayers.BUS.addListener(event -> {
-            for (var type : event.getModelTypes()) {
-                AvatarRenderer<AbstractClientPlayer> renderer = event.getPlayerRenderer(type);
-                if (renderer != null) renderer.addLayer(new MouthLayer(renderer));
+    private static void receive(ProfilePayload payload, CustomPayloadEvent.Context context) {
+        context.enqueueWork(() -> {
+            if (context.isClientSide()) {
+                Sync.receive(payload);
+                return;
             }
+            var sender = context.getSender();
+            if (sender == null) return;
+            Relay.receive(sender.level().getServer(), sender, payload, (player, out) -> {
+                if (CHANNEL.isRemotePresent(player.connection.getConnection())) {
+                    CHANNEL.send(out, PacketDistributor.PLAYER.with(player));
+                }
+            });
         });
-
-        TickEvent.ClientTickEvent.Post.BUS.addListener(event -> VocalMouth.tick(menu));
-        ClientChatReceivedEvent.Player.BUS.addListener(
-                event -> VocalMouth.chat(event.getSender(), event.getPlayerChatMessage().signedContent()));
-        RegisterClientCommandsEvent.BUS.addListener(event -> event.getDispatcher()
-                .register(VocalMouth.<CommandSourceStack>command((source, text) -> source.sendSuccess(() -> text, false))));
+        context.setPacketHandled(true);
     }
 }

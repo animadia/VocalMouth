@@ -1,42 +1,38 @@
-# VocalMouth 0.6.0 (Fabric, Minecraft 26.1.x)
+<p align="center"><img src="src/main/resources/assets/vocalmouth/icon.png" width="160" alt="VocalMouth icon"></p>
 
-Tahap 1: mulut pixel bergerak mengikuti pesan chat. Hanya di sisi client.
-BELUM PERNAH DI-COMPILE. Kalau build gagal, kirim log errornya.
+# VocalMouth
 
-## Mendapatkan .jar lewat GitHub
-1. Buat repository baru di GitHub.
-2. Unggah seluruh ISI folder ini (termasuk folder tersembunyi .github).
-3. Buka tab Actions, tunggu "build" selesai.
-4. Unduh "Artifacts". File mod: VocalMouth-0.1.0.jar (bukan yang -sources).
+A Minecraft Java mod that moves your character's mouth when you chat or talk, so others can see who is speaking.
 
-## Memasang
-Fabric Loader 0.20.1+, Fabric API untuk 26.1.x, lalu taruh .jar di folder mods.
+*Made with Claude Sonnet 5.6, from prompts written by [Augies1808](https://www.youtube.com/@Augies1808).*
 
-## Mencoba
-Tekan F5 (orang ketiga), lalu ketik:  /vm tes mama bangun pagi
-Pesan chat biasa juga menggerakkan mulut.
+## Features
 
-## Mulut buatan sendiri
-Salin "Kode mulut pixel" dari halaman uji ke  config/vocalmouth.json , lalu /vm muat.
-Ganti set: /vm cowo atau /vm cewe.
+- Lip sync from chat (syllable shapes tuned for Indonesian) and from [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) (by loudness)
+- Pixel mouth or 3D furry muzzle
+- In-game editor with color picker, skin eyedropper and special words
+- Blockbench `.bbmodel` muzzle support
+- Multiplayer: others with the mod see your design
 
-## Belum ada
-Dagu turun, penutup mulut skin, sinkron ke pemain lain.
-Server dengan plugin pengubah format chat mungkin tidak memicu gerakan.
+## Requirements
 
-## Menu dan Voice Chat (0.2.0)
-Tekan K untuk membuka menu (bisa diganti di Controls).
-Voice Chat memakai mod Simple Voice Chat (opsional). Mulut mengikuti keras-pelan suara, belum membedakan vokal.
-Di dunia singleplayer, pilih "Open to LAN" dulu supaya Simple Voice Chat tersambung.
+- Minecraft Java 26.1.2, 26.2, 26.3 or 26.4.1 (Java 25)
+- Fabric with Fabric API, NeoForge, or Forge
+- Optional: Simple Voice Chat
 
-## Moncong furry (0.3.0)
-Tekan K, ubah "Mode" ke Furry. Model bawaan sudah ada.
-Model sendiri: simpan sebagai config/moncong.bbmodel (kubus di grup grup1 dan grup2), lalu klik tombol "Model" di menu.
-Rotasi kubus Blockbench diabaikan. Moncong hanya terlihat pada karakter Anda sendiri.
+## Install and use
 
-## Editor di dalam game (0.5.0)
-Di menu K, klik "Edit: Mulut" atau "Edit: Furry" (mengikuti Mode).
-Perubahan disimpan ke config/vocalmouth.json atau config/moncong.bbmodel (file lama jadi .bak).
+1. Download the jar for your loader and version from [Releases](../../releases/latest) and put it in `mods`.
+2. Press **K** in game to open the menu (currently in Indonesian). Press F5 to see your mouth.
 
-## Build
-Fabric: `./gradlew build`. NeoForge: `./gradlew -p neoforge build`. Forge: `./gradlew -p forge build`.
+To share designs, the server or LAN host needs the mod too. Without it, others see the default mouth.
+Plugin servers such as Paper are not supported.
+
+## Status
+
+All builds compile, but NeoForge, Forge, Minecraft 26.2+ and multiplayer sharing are not yet verified in game.
+Please report problems in [Issues](../../issues).
+
+## License
+
+[CC0 1.0](LICENSE)

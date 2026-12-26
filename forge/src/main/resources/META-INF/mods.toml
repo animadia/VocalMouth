@@ -1,12 +1,16 @@
 modLoader="javafml"
 loaderVersion="[${forge},)"
 license="CC0-1.0"
-clientSideOnly=true
 
 [[mods]]
 modId="vocalmouth"
 version="${version}"
 displayName="VocalMouth"
+authors="Augies1808 (prompts), Claude Sonnet 5.6"
+credits="Made with Claude Sonnet 5.6, from prompts written by Augies1808"
+displayURL="https://www.youtube.com/@Augies1808"
+logoFile="icon.png"
+displayTest="IGNORE_ALL_VERSION"
 description="Mulut bergerak mengikuti chat dan suara."
 
 [[dependencies.vocalmouth]]
@@ -14,11 +18,11 @@ modId="forge"
 mandatory=true
 versionRange="[${forge},)"
 ordering="NONE"
-side="CLIENT"
+side="BOTH"
 
 [[dependencies.vocalmouth]]
 modId="minecraft"
 mandatory=true
 versionRange="[${minecraft}]"
 ordering="NONE"
-side="CLIENT"
+side="BOTH"

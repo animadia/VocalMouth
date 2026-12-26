@@ -13,10 +13,15 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
+def openCompat = minecraft_version.startsWith('26.1') ? 'open-261' : 'open-262'
+def guiCompat = minecraft_version.startsWith('26.4') ? 'gui-264' : 'gui-261'
+
 // kode bersama dipakai langsung dari folder utama, kecuali bagian khusus Fabric
 sourceSets.main.java {
     srcDir '../src/main/java'
     srcDir '../src/client/java'
+    srcDir "../src/compat/${openCompat}"
+    srcDir "../src/compat/${guiCompat}"
     exclude 'vocalmouth/fabric/**'
 }
 sourceSets.main.resources {
@@ -29,11 +34,18 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 repositories {
-    maven { url = "https://maven.maxhenkel.de/repository/public" }
+    // hanya dicari di repo ini, supaya tidak kena batas permintaan Maven Central
+    exclusiveContent {
+        forRepository { maven { url = "https://maven.maxhenkel.de/repository/public" } }
+        filter { includeGroup "de.maxhenkel.voicechat" }
+    }
 }
 
 neoForge {
     version = project.neo_version
+    runs {
+        server { server() }
+    }
     mods {
         vocalmouth { sourceSet(sourceSets.main) }
     }
@@ -46,5 +58,6 @@ dependencies {
 processResources {
     def values = [version: modVersion, minecraft: minecraft_version]
     inputs.properties values
+    from '../src/main/resources/assets/vocalmouth/icon.png'
     filesMatching('META-INF/neoforge.mods.toml') { expand values }
 }

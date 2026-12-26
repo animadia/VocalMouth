@@ -1,5 +1,23 @@
 # Catatan update
 
+## 0.7.0
+### New
+- Multiplayer sharing: other players with VocalMouth see your mouth shapes, special words, size, position and furry muzzle.
+  The server (or LAN host) also needs VocalMouth installed.
+- New menu button to turn sharing on or off.
+- The mod now loads on dedicated servers (Fabric, NeoForge, Forge).
+- README rewritten in English.
+
+Pick one jar for your loader and Minecraft version. Use the same VocalMouth version on the server and clients.
+Multiplayer sharing has not been tested in game yet.
+
+## 0.6.1
+- Ikon mod baru.
+- Pembuat: Augies1808. Dukung di https://www.youtube.com/@Augies1808
+
+Pilih satu jar sesuai loader dan versi Minecraft. Versi Fabric juga memerlukan Fabric API.
+Build NeoForge dan Forge masih baru dan belum diuji di dalam game.
+
 ## 0.6.0
 ### Baru
 - Pemilih warna: kotak warna, slider RGB, kode HEX, dan pipet dari skin pemain.

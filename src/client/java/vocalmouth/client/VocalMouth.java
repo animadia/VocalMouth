@@ -11,7 +11,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 /** Bagian yang sama untuk Fabric, Forge, dan NeoForge. */
 public final class VocalMouth {
@@ -31,11 +30,12 @@ public final class VocalMouth {
     }
 
     public static KeyMapping menuKey(KeyMapping.Category category) {
-        return new KeyMapping("key.vocalmouth.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, category);
+        return new KeyMapping("key.vocalmouth.menu", InputConstants.KEY_K, category);
     }
 
     public static void tick(KeyMapping menu) {
-        while (menu.consumeClick()) Minecraft.getInstance().setScreen(new SettingsScreen());
+        Sync.tick();
+        while (menu.consumeClick()) Compat.open(new SettingsScreen());
     }
 
     public static void chat(UUID sender, String text) {

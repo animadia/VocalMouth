@@ -10,8 +10,6 @@ import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import vocalmouth.core.Muzzle;
@@ -19,7 +17,7 @@ import vocalmouth.core.Speech;
 import vocalmouth.core.Viseme;
 
 /** Editor mulut pixel atau moncong furry, sesuai mode yang sedang dipakai. */
-public final class EditScreen extends Screen {
+public final class EditScreen extends VmScreen {
     private static final int[] PALETTE = {0xFF1C0806, 0xFFEFE3CF, 0xFF8A1D0C, 0xFFE2737F, 0xFF8A4228, 0xFFC2524C, 0};
     private static final String[] SHAPES = {"A", "I", "U", "E", "O", "MPB", "NG", "LAIN", "DIAM"};
 
@@ -116,6 +114,7 @@ public final class EditScreen extends Screen {
 
     @Override
     protected void init() {
+        Sync.editing = true;
         if (furry && MuzzleModel.cubes.isEmpty()) MuzzleModel.loadBuiltIn();
         int x = left(), y = top();
         if (furry) {
@@ -176,7 +175,7 @@ public final class EditScreen extends Screen {
                     v -> "Buka mulut: " + v * 10 + "%", v -> Talking.previewOpen = v / 10f));
         }
         button(() -> "Pilih warna / pipet skin", mid, y + 176, 140,
-                () -> minecraft.setScreen(new ColorScreen(this, color, picked -> color = picked)));
+                () -> Compat.open(new ColorScreen(this, color, picked -> color = picked)));
         button(() -> "Simpan " + note, mid, y + 210, 140, () -> note = saveAll() ? "(tersimpan)" : "(gagal)");
         button(() -> "Kembali", mid, y + 232, 140, this::onClose);
 
@@ -343,8 +342,7 @@ public final class EditScreen extends Screen {
     // ----- gambar -----
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    protected void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int[] px = pixels();
         int size = cell();
         for (int i = 0; i < px.length; i++) {
@@ -371,7 +369,7 @@ public final class EditScreen extends Screen {
         Talking.previewPlayer = self.getUUID();
         Talking.previewFrame = new Speech.Frame(viseme, word ? name : null, 1f);
         // kotak sempit dan skala besar supaya hanya kepala yang terlihat
-        InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, mid - 70, top(), mid + 70, top() + 128,
+        preview(graphics, mid - 70, top(), mid + 70, top() + 128,
                 210, .76f, mid - turn * 20, top() + 64, self);
     }
 
@@ -385,6 +383,7 @@ public final class EditScreen extends Screen {
     /** Perubahan disimpan otomatis saat layar ditutup. */
     @Override
     public void removed() {
+        Sync.editing = false;
         if (changed) saveAll();
         else Settings.save();
         Talking.stopPreview();
@@ -392,7 +391,7 @@ public final class EditScreen extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.setScreen(new SettingsScreen());
+        Compat.open(new SettingsScreen());
     }
 
     private static int clamp(int v, int min, int max) {

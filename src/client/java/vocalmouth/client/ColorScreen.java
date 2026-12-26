@@ -9,7 +9,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /** Pemilih warna: kotak warna, slider RGB, kode HEX, dan pipet dari skin. */
-final class ColorScreen extends Screen {
+final class ColorScreen extends VmScreen {
     private static final int BOX = 128;
 
     private final Screen parent;
@@ -165,12 +165,11 @@ final class ColorScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (rebuildLater) {
             rebuildLater = false;
             rebuildWidgets();
         }
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
         for (int y = 0; y < BOX; y += 4) {
             for (int x = 0; x < BOX; x += 4) {
                 graphics.fill(boxX() + x, top() + y, boxX() + x + 4, top() + y + 4,
@@ -187,8 +186,9 @@ final class ColorScreen extends Screen {
         graphics.fill(sliderX(), top() + 96, sliderX() + 140, top() + 140, color);
 
         graphics.text(font, "Ambil dari skin (klik)", skinX(), top() - 12, 0xFFFFFFFF, true);
+        if (skin == null) skin = SkinPixels.read(); // skin unduhan datang belakangan
         if (skin == null) {
-            graphics.text(font, "Skin belum bisa dibaca", skinX(), top() + 4, 0xFFFF8080, true);
+            graphics.text(font, "Skin belum terbaca", skinX(), top() + 4, 0xFFFF8080, true);
             return;
         }
         graphics.fill(skinX(), top(), skinX() + 128, top() + 128, 0xFF606060);
@@ -205,7 +205,7 @@ final class ColorScreen extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        Compat.open(parent);
     }
 
     @Override

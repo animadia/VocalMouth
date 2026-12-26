@@ -4,6 +4,10 @@ license="CC0-1.0"
 modId="vocalmouth"
 version="${version}"
 displayName="VocalMouth"
+authors="Augies1808 (prompts), Claude Sonnet 5.6"
+credits="Made with Claude Sonnet 5.6, from prompts written by Augies1808"
+displayURL="https://www.youtube.com/@Augies1808"
+logoFile="icon.png"
 description="Mulut bergerak mengikuti chat dan suara."
 
 [[dependencies.vocalmouth]]
@@ -11,7 +15,7 @@ modId="minecraft"
 type="required"
 versionRange="[${minecraft}]"
 ordering="NONE"
-side="CLIENT"
+side="BOTH"
 
 [[dependencies.vocalmouth]]
 modId="voicechat"

@@ -13,10 +13,15 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
+def openCompat = minecraft_version.startsWith('26.1') ? 'open-261' : 'open-262'
+def guiCompat = minecraft_version.startsWith('26.4') ? 'gui-264' : 'gui-261'
+
 // kode bersama dipakai langsung dari folder utama, kecuali bagian khusus Fabric
 sourceSets.main.java {
     srcDir '../src/main/java'
     srcDir '../src/client/java'
+    srcDir "../src/compat/${openCompat}"
+    srcDir "../src/compat/${guiCompat}"
     exclude 'vocalmouth/fabric/**'
 }
 sourceSets.main.resources {
@@ -29,6 +34,11 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 minecraft {
+    runs {
+        register('server') {
+            args '--nogui'
+        }
+    }
 }
 
 repositories {
@@ -36,7 +46,11 @@ repositories {
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven
     mavenCentral()
-    maven { url = "https://maven.maxhenkel.de/repository/public" }
+    // hanya dicari di repo ini, supaya tidak kena batas permintaan Maven Central
+    exclusiveContent {
+        forRepository { maven { url = "https://maven.maxhenkel.de/repository/public" } }
+        filter { includeGroup "de.maxhenkel.voicechat" }
+    }
 }
 
 dependencies {
@@ -48,5 +62,6 @@ dependencies {
 processResources {
     def values = [version: modVersion, minecraft: minecraft_version, forge: forge_version.split('[.]')[0]]
     inputs.properties values
+    from '../src/main/resources/assets/vocalmouth/icon.png'
     filesMatching('META-INF/mods.toml') { expand values }
 }
