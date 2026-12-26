@@ -1,0 +1,38 @@
+package vocalmouth.forge;
+
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraftforge.client.event.ClientChatReceivedEvent;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterClientCommandsEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.loading.FMLPaths;
+import vocalmouth.client.MouthLayer;
+import vocalmouth.client.VocalMouth;
+
+@Mod("vocalmouth")
+public final class VocalMouthForge {
+    public VocalMouthForge() {
+        VocalMouth.init(FMLPaths.CONFIGDIR.get());
+
+        var category = KeyMapping.Category.register(VocalMouth.id("main"));
+        var menu = VocalMouth.menuKey(category);
+        RegisterKeyMappingsEvent.BUS.addListener(event -> event.register(menu));
+        EntityRenderersEvent.AddLayers.BUS.addListener(event -> {
+            for (var type : event.getModelTypes()) {
+                AvatarRenderer<AbstractClientPlayer> renderer = event.getPlayerRenderer(type);
+                if (renderer != null) renderer.addLayer(new MouthLayer(renderer));
+            }
+        });
+
+        TickEvent.ClientTickEvent.Post.BUS.addListener(event -> VocalMouth.tick(menu));
+        ClientChatReceivedEvent.Player.BUS.addListener(
+                event -> VocalMouth.chat(event.getSender(), event.getPlayerChatMessage().signedContent()));
+        RegisterClientCommandsEvent.BUS.addListener(event -> event.getDispatcher()
+                .register(VocalMouth.<CommandSourceStack>command((source, text) -> source.sendSuccess(() -> text, false))));
+    }
+}

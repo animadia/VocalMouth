@@ -7,7 +7,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
-import net.fabricmc.loader.api.FabricLoader;
 import vocalmouth.core.Muzzle;
 
 /** Memuat dan menyimpan config/moncong.bbmodel; model bawaan kalau file tidak ada. */
@@ -19,7 +18,7 @@ public final class MuzzleModel {
     private MuzzleModel() {}
 
     private static Path file() {
-        return FabricLoader.getInstance().getConfigDir().resolve("moncong.bbmodel");
+        return VocalMouth.configDir.resolve("moncong.bbmodel");
     }
 
     public static String load() {

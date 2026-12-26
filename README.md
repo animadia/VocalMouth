@@ -1,4 +1,4 @@
-# VocalMouth 0.5.0 (Fabric, Minecraft 26.1.x)
+# VocalMouth 0.6.0 (Fabric, Minecraft 26.1.x)
 
 Tahap 1: mulut pixel bergerak mengikuti pesan chat. Hanya di sisi client.
 BELUM PERNAH DI-COMPILE. Kalau build gagal, kirim log errornya.
@@ -37,3 +37,6 @@ Rotasi kubus Blockbench diabaikan. Moncong hanya terlihat pada karakter Anda sen
 ## Editor di dalam game (0.5.0)
 Di menu K, klik "Edit: Mulut" atau "Edit: Furry" (mengikuti Mode).
 Perubahan disimpan ke config/vocalmouth.json atau config/moncong.bbmodel (file lama jadi .bak).
+
+## Build
+Fabric: `./gradlew build`. NeoForge: `./gradlew -p neoforge build`. Forge: `./gradlew -p forge build`.

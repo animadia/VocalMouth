@@ -3,7 +3,6 @@ package vocalmouth.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.UUID;
-import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -13,12 +12,13 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
 import vocalmouth.core.Muzzle;
 import vocalmouth.core.MuzzlePose;
 import vocalmouth.core.Viseme;
 
 public final class MouthLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
-    private static final Identifier WHITE = Identifier.fromNamespaceAndPath("vocalmouth", "textures/white.png");
+    private static final Identifier WHITE = VocalMouth.id("textures/white.png");
 
     public MouthLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
         super(parent);
@@ -27,8 +27,9 @@ public final class MouthLayer extends RenderLayer<AvatarRenderState, PlayerModel
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state,
             float limbAngle, float limbDistance) {
-        UUID id = ((FabricRenderState) state).getData(VocalMouthClient.PLAYER_ID);
-        if (id == null) return;
+        var level = Minecraft.getInstance().level;
+        if (level == null || !(level.getEntity(state.id) instanceof Player player)) return;
+        UUID id = player.getUUID();
         var self = Minecraft.getInstance().player;
         boolean own = self != null && self.getUUID().equals(id);
         // moncong hanya untuk diri sendiri: konfigurasinya tidak terkirim ke pemain lain
@@ -46,6 +47,10 @@ public final class MouthLayer extends RenderLayer<AvatarRenderState, PlayerModel
         // wajah ada di z = -4, lapisan rambut/topi di z = -4.5
         float depth = Settings.front ? -4.52f : -4.02f;
 
+        // ukuran global: diperbesar/diperkecil dari titik tengah mulut
+        float scale = own ? Settings.size / 100f : 1;
+        float centerX = left + 3, centerY = top + 1.5f;
+
         poseStack.pushPose();
         getParentModel().head.translateAndRotate(poseStack);
         collector.order(1).submitCustomGeometry(poseStack, RenderTypes.armorCutoutNoCull(WHITE), (pose, out) -> {
@@ -54,7 +59,9 @@ public final class MouthLayer extends RenderLayer<AvatarRenderState, PlayerModel
                 float x = left + (i % Mouths.W) * .5f;
                 float y = top + (i / Mouths.W) * .5f;
                 if (y >= 0) continue; // jangan lewat dagu
-                quad(pose, out, x / 16, y / 16, (x + .5f) / 16, (y + .5f) / 16, px[i], light, depth);
+                float x1 = centerX + (x - centerX) * scale, y1 = centerY + (y - centerY) * scale;
+                float side = .5f * scale;
+                quad(pose, out, x1 / 16, y1 / 16, (x1 + side) / 16, (y1 + side) / 16, px[i], light, depth);
             }
         });
         poseStack.popPose();

@@ -1,0 +1,52 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[7.0.17,8)'
+}
+
+def modVersion = file('../gradle.properties').readLines().find { it.startsWith('version=') }.split('=')[1].trim()
+version = modVersion
+group = 'vocalmouth'
+
+base {
+    archivesName = "VocalMouth-forge-mc${minecraft_version}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// kode bersama dipakai langsung dari folder utama, kecuali bagian khusus Fabric
+sourceSets.main.java {
+    srcDir '../src/main/java'
+    srcDir '../src/client/java'
+    exclude 'vocalmouth/fabric/**'
+}
+sourceSets.main.resources {
+    srcDir '../src/main/resources'
+    exclude 'fabric.mod.json'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+minecraft {
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+    maven { url = "https://maven.maxhenkel.de/repository/public" }
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.6'
+    compileOnly "de.maxhenkel.voicechat:voicechat-api:2.6.0"
+}
+
+processResources {
+    def values = [version: modVersion, minecraft: minecraft_version, forge: forge_version.split('[.]')[0]]
+    inputs.properties values
+    filesMatching('META-INF/mods.toml') { expand values }
+}

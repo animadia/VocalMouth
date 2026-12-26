@@ -29,6 +29,7 @@ public final class EditScreen extends Screen {
     private boolean moving, mirror = true, painting, changed;
     private int lastColumn, lastRow;
     private float turn;
+    private boolean confirmFill;
     private String note = "";
 
     public EditScreen() {
@@ -151,7 +152,9 @@ public final class EditScreen extends Screen {
             store(new int[columns() * rows()]);
         });
         if (furry) {
-            button(() -> "Isi semua sisi", x, tools + 44, 150, () -> {
+            button(() -> confirmFill ? "Yakin? Klik lagi" : "Isi semua sisi", x, tools + 44, 150, () -> {
+                confirmFill = !confirmFill;
+                if (confirmFill) return;
                 changed = true;
                 for (int[] face : cube().faces) java.util.Arrays.fill(face, color);
                 MuzzleModel.rebuild();
@@ -172,13 +175,8 @@ public final class EditScreen extends Screen {
             addRenderableWidget(new SettingSlider(mid, y + 154, 140, Math.round(Talking.previewOpen * 10), 0, 10, 1,
                     v -> "Buka mulut: " + v * 10 + "%", v -> Talking.previewOpen = v / 10f));
         }
-        EditBox hex = new EditBox(font, mid, y + 176, 140, 20, Component.literal("Warna"));
-        hex.setMaxLength(7);
-        hex.setHint(Component.literal("warna #RRGGBB"));
-        hex.setResponder(value -> {
-            if (value.matches("#[0-9a-fA-F]{6}")) color = 0xFF000000 | Integer.parseInt(value.substring(1), 16);
-        });
-        addRenderableWidget(hex);
+        button(() -> "Pilih warna / pipet skin", mid, y + 176, 140,
+                () -> minecraft.setScreen(new ColorScreen(this, color, picked -> color = picked)));
         button(() -> "Simpan " + note, mid, y + 210, 140, () -> note = saveAll() ? "(tersimpan)" : "(gagal)");
         button(() -> "Kembali", mid, y + 232, 140, this::onClose);
 
@@ -202,6 +200,8 @@ public final class EditScreen extends Screen {
             shape = shapes().indexOf(value);
             switched();
         });
+        addRenderableWidget(new SettingSlider(x, y + 134, 150, Settings.size, 30, 150, 5,
+                v -> "Ukuran mulut: " + v + "%", v -> Settings.size = v));
         button(() -> "Hapus kata ini", x, y + 100, 150, () -> {
             String name = shapeName();
             if (!Mouths.words().contains(name)) return;

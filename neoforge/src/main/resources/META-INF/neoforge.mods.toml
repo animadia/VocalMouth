@@ -1,0 +1,21 @@
+license="CC0-1.0"
+
+[[mods]]
+modId="vocalmouth"
+version="${version}"
+displayName="VocalMouth"
+description="Mulut bergerak mengikuti chat dan suara."
+
+[[dependencies.vocalmouth]]
+modId="minecraft"
+type="required"
+versionRange="[${minecraft}]"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.vocalmouth]]
+modId="voicechat"
+type="optional"
+versionRange="[0,)"
+ordering="NONE"
+side="CLIENT"
