@@ -4,7 +4,11 @@ plugins {
 }
 
 repositories {
-	maven { url = "https://maven.maxhenkel.de/repository/public" }
+	// hanya dicari di repo ini, supaya tidak kena batas permintaan Maven Central
+    exclusiveContent {
+        forRepository { maven { url = "https://maven.maxhenkel.de/repository/public" } }
+        filter { includeGroup "de.maxhenkel.voicechat" }
+    }
 	// Add repositories to retrieve artifacts from in here.
 	// You should only use this when depending on other mods because
 	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
