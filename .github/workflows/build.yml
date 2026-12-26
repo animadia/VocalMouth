@@ -41,7 +41,8 @@ jobs:
           esac
           timeout 420 ./gradlew $args > server.log 2>&1 || true
           grep -E -i 'vocalmouth|eula|exception|error|BUILD' server.log | head -60
-          grep -q -i 'eula' server.log
+          tail -30 server.log
+          grep -q -E -i 'agree to the eula|Done \(' server.log
           ! grep -q -E 'NoClassDefFoundError|ClassNotFoundException: net\.minecraft\.client|invalid dist|Mod loading has failed|Failed to create mod instance|Could not execute entrypoint' server.log
       - name: collect jar
         run: |
