@@ -34,6 +34,7 @@ public final class VocalMouth {
     }
 
     public static void tick(KeyMapping menu) {
+        Sync.tick();
         while (menu.consumeClick()) Compat.open(new SettingsScreen());
     }
 

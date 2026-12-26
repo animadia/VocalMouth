@@ -14,6 +14,7 @@ public final class MuzzleModel {
     public static List<Muzzle.Cube> cubes = List.of();
     public static volatile List<Muzzle.Quad> quads = List.of();
     public static String status = "";
+    private static List<Muzzle.Quad> fallback;
 
     private MuzzleModel() {}
 
@@ -34,6 +35,18 @@ public final class MuzzleModel {
         }
         loadBuiltIn();
         return status = "Moncong: bawaan";
+    }
+
+    /** Model bawaan untuk pemain lain yang modelnya tidak ikut terkirim. */
+    static List<Muzzle.Quad> builtIn() {
+        if (fallback == null) {
+            try (InputStream in = MuzzleModel.class.getResourceAsStream("/assets/vocalmouth/moncong.bbmodel")) {
+                fallback = Muzzle.read(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            } catch (IOException | RuntimeException e) {
+                fallback = List.of();
+            }
+        }
+        return fallback;
     }
 
     public static void loadBuiltIn() {

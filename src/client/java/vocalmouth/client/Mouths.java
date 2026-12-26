@@ -60,6 +60,8 @@ public final class Mouths {
 
     public static Set<String> words() { return WORDS; }
 
+    static Map<String, int[]> own() { return OWN; }
+
     /** Salinan gambar yang bisa diedit: milik sendiri, atau bawaan, atau kosong. */
     public static int[] editable(String name) {
         int[] px = OWN.get(name);
@@ -111,13 +113,11 @@ public final class Mouths {
         }
     }
 
-    /** own = pemain ini sendiri, memakai gambar dari config kalau ada. */
-    public static int[] pixels(Speech.Frame frame, boolean own) {
+    /** shapes = gambar buatan pemain itu; yang tidak ada memakai bawaan. */
+    public static int[] pixels(Speech.Frame frame, Map<String, int[]> shapes) {
         String key = frame.special() != null ? frame.special() : frame.viseme().name();
-        if (own) {
-            int[] px = OWN.get(key);
-            if (px != null) return px;
-        }
+        int[] px = shapes.get(key);
+        if (px != null) return px;
         return frame.viseme() == Viseme.DIAM ? null : BUILT_IN.get(key);
     }
 

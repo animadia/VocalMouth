@@ -39,6 +39,9 @@ repositories {
 
 neoForge {
     version = project.neo_version
+    runs {
+        server { server() }
+    }
     mods {
         vocalmouth { sourceSet(sourceSets.main) }
     }

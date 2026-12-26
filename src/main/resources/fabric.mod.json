@@ -3,13 +3,14 @@
   "id": "vocalmouth",
   "version": "${version}",
   "name": "VocalMouth",
-  "description": "Mulut bergerak mengikuti pesan chat.",
+  "description": "Animated mouths and furry muzzles driven by chat and Simple Voice Chat.",
   "authors": ["Augies1808"],
   "contact": { "homepage": "https://www.youtube.com/@Augies1808" },
   "icon": "assets/vocalmouth/icon.png",
   "license": "CC0-1.0",
-  "environment": "client",
+  "environment": "*",
   "entrypoints": {
+    "main": ["vocalmouth.fabric.VocalMouthCommon"],
     "client": ["vocalmouth.fabric.VocalMouthFabric"],
     "voicechat": ["vocalmouth.client.VoicePlugin"]
   },

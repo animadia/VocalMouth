@@ -34,6 +34,11 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 minecraft {
+    runs {
+        register('server') {
+            args '--nogui'
+        }
+    }
 }
 
 repositories {
