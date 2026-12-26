@@ -34,7 +34,11 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 repositories {
-    maven { url = "https://maven.maxhenkel.de/repository/public" }
+    // hanya dicari di repo ini, supaya tidak kena batas permintaan Maven Central
+    exclusiveContent {
+        forRepository { maven { url = "https://maven.maxhenkel.de/repository/public" } }
+        filter { includeGroup "de.maxhenkel.voicechat" }
+    }
 }
 
 neoForge {
