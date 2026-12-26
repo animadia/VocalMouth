@@ -23,6 +23,14 @@ loom {
 	}
 }
 
+// bagian yang berbeda antar versi Minecraft
+def openCompat = project.minecraft_version.startsWith('26.1') ? 'open-261' : 'open-262'
+def guiCompat = project.minecraft_version.startsWith('26.4') ? 'gui-264' : 'gui-261'
+sourceSets.client.java {
+	srcDir "src/compat/${openCompat}"
+	srcDir "src/compat/${guiCompat}"
+}
+
 dependencies {
 	// API Simple Voice Chat, hanya untuk compile (mod voicechat tetap opsional)
 	compileOnly "de.maxhenkel.voicechat:voicechat-api:2.6.0"

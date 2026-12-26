@@ -1,5 +1,6 @@
 package vocalmouth.forge;
 
+import java.util.function.Consumer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
@@ -30,8 +31,9 @@ public final class VocalMouthForge {
         });
 
         TickEvent.ClientTickEvent.Post.BUS.addListener(event -> VocalMouth.tick(menu));
-        ClientChatReceivedEvent.Player.BUS.addListener(
-                event -> VocalMouth.chat(event.getSender(), event.getPlayerChatMessage().signedContent()));
+        Consumer<ClientChatReceivedEvent.Player> onChat =
+                event -> VocalMouth.chat(event.getSender(), event.getPlayerChatMessage().signedContent());
+        ClientChatReceivedEvent.Player.BUS.addListener(onChat);
         RegisterClientCommandsEvent.BUS.addListener(event -> event.getDispatcher()
                 .register(VocalMouth.<CommandSourceStack>command((source, text) -> source.sendSuccess(() -> text, false))));
     }
