@@ -1,4 +1,4 @@
-# VocalMouth 0.6.0 (Fabric, Minecraft 26.1.x)
+# VocalMouth 0.6.1 (Fabric, Minecraft 26.1.x)
 
 Tahap 1: mulut pixel bergerak mengikuti pesan chat. Hanya di sisi client.
 BELUM PERNAH DI-COMPILE. Kalau build gagal, kirim log errornya.
@@ -40,3 +40,6 @@ Perubahan disimpan ke config/vocalmouth.json atau config/moncong.bbmodel (file l
 
 ## Build
 Fabric: `./gradlew build`. NeoForge: `./gradlew -p neoforge build`. Forge: `./gradlew -p forge build`.
+
+## Pembuat
+Augies1808. Dukung di https://www.youtube.com/@Augies1808

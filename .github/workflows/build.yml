@@ -39,7 +39,7 @@ jobs:
           ls -l out
           for j in out/*.jar; do
             echo "ISI $j"
-            unzip -Z1 "$j" | grep -v '/$' | grep -E 'vocalmouth|json|toml|mcmeta' | sed 's/^/ISI   /'
+            unzip -Z1 "$j" | grep -v '/$' | grep -E 'vocalmouth|json|toml|mcmeta|png' | sed 's/^/ISI   /'
             for f in fabric.mod.json META-INF/mods.toml META-INF/neoforge.mods.toml; do unzip -p "$j" $f 2>/dev/null | sed 's/^/ISI   | /' || true; done
           done
       - uses: actions/upload-artifact@v7
