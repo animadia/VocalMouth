@@ -54,7 +54,9 @@ public final class Talking {
     }
 
     public static void say(UUID player, String message) {
-        var frames = Speech.frames(message, Mouths.words());
+        var self = net.minecraft.client.Minecraft.getInstance().player;
+        boolean own = self != null && self.getUUID().equals(player);
+        var frames = Speech.frames(message, own ? Mouths.words() : Sync.words(player));
         if (!frames.isEmpty()) LINES.put(player, new Line(frames, System.currentTimeMillis()));
     }
 

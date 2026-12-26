@@ -32,6 +32,17 @@ jobs:
       - name: build forge
         if: matrix.loader == 'forge'
         run: ./gradlew -p forge build -Pminecraft_version=${{ matrix.mc }} -Pforge_version=${{ matrix.forge }}
+      - name: dedicated server smoke test
+        run: |
+          case "${{ matrix.loader }}" in
+            fabric) args="runServer -Pminecraft_version=${{ matrix.mc }} -Pfabric_api_version=${{ matrix.fabric_api }}" ;;
+            neoforge) args="-p neoforge runServer -Pminecraft_version=${{ matrix.mc }} -Pneo_version=${{ matrix.neo }}" ;;
+            forge) args="-p forge runServer -Pminecraft_version=${{ matrix.mc }} -Pforge_version=${{ matrix.forge }}" ;;
+          esac
+          timeout 420 ./gradlew $args > server.log 2>&1 || true
+          grep -E -i 'vocalmouth|eula|exception|error|BUILD' server.log | head -60
+          grep -q -i 'eula' server.log
+          ! grep -q -E 'NoClassDefFoundError|ClassNotFoundException: net\.minecraft\.client|invalid dist|Mod loading has failed|Failed to create mod instance|Could not execute entrypoint' server.log
       - name: collect jar
         run: |
           mkdir out

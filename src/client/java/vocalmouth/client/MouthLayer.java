@@ -2,6 +2,9 @@ package vocalmouth.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
@@ -13,6 +16,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
+import vocalmouth.core.Look;
 import vocalmouth.core.Muzzle;
 import vocalmouth.core.MuzzlePose;
 import vocalmouth.core.Viseme;
@@ -32,23 +36,29 @@ public final class MouthLayer extends RenderLayer<AvatarRenderState, PlayerModel
         UUID id = player.getUUID();
         var self = Minecraft.getInstance().player;
         boolean own = self != null && self.getUUID().equals(id);
-        // moncong hanya untuk diri sendiri: konfigurasinya tidak terkirim ke pemain lain
-        if (own && Settings.furry) {
-            muzzle(poseStack, collector, light, id);
+        // sendiri: dari pengaturan; pemain lain: kiriman server, kalau ada
+        Look look = own ? Sync.local() : Sync.remote(id);
+        boolean shared = look != null;
+        if (!shared) {
+            look = new Look();
+            look.front = Settings.front;
+        }
+        if (look.furry) {
+            muzzle(poseStack, collector, light, id, look, !own && look.quads.isEmpty() ? MuzzleModel.builtIn() : look.quads);
             return;
         }
         var frame = Talking.current(id);
         if (frame == null) return;
-        int[] px = Mouths.pixels(frame, own);
+        int[] px = Mouths.pixels(frame, look.shapes);
         if (px == null) return;
         // Kisi: kiri = -3, atas = 3 pixel di atas dagu (y model ke bawah, dagu = 0).
-        float left = -3 + (own ? Mouths.offsetX + Settings.x * .25f : 0);
-        float top = -3 - (own ? Mouths.offsetY + Settings.y * .25f : 0);
+        float left = -3 + look.offsetX + look.x * .25f;
+        float top = -3 - (look.offsetY + look.y * .25f);
         // wajah ada di z = -4, lapisan rambut/topi di z = -4.5
-        float depth = Settings.front ? -4.52f : -4.02f;
+        float depth = look.front ? -4.52f : -4.02f;
 
         // ukuran global: diperbesar/diperkecil dari titik tengah mulut
-        float scale = own ? Settings.size / 100f : 1;
+        float scale = look.size / 100f;
         float centerX = left + 3, centerY = top + 1.5f;
 
         poseStack.pushPose();
@@ -67,20 +77,27 @@ public final class MouthLayer extends RenderLayer<AvatarRenderState, PlayerModel
         poseStack.popPose();
     }
 
-    private float open;
-    private long lastDraw;
+    /** Gerak halus moncong, disimpan per pemain. */
+    private static final class Motion {
+        float open;
+        long last;
+    }
 
-    private void muzzle(PoseStack poseStack, SubmitNodeCollector collector, int light, UUID id) {
+    private final Map<UUID, Motion> motions = new HashMap<>();
+
+    private void muzzle(PoseStack poseStack, SubmitNodeCollector collector, int light, UUID id, Look look,
+            List<Muzzle.Quad> quads) {
         var frame = Talking.current(id);
         float voice = Talking.voiceLevel(id);
         Viseme shape = voice >= 0 ? Viseme.A : frame != null ? frame.viseme() : Viseme.DIAM;
         float target = voice >= 0 ? voice : id.equals(Talking.previewPlayer) ? Talking.previewOpen : shape.open;
         long now = System.currentTimeMillis();
-        open += (target - open) * (float) (1 - Math.exp(-(now - lastDraw) / 50.0));
-        lastDraw = now;
-        MuzzlePose pose = MuzzlePose.of(shape, open, Settings.upper, Settings.lower, new MuzzlePose.Scales(Settings.ie, Settings.uo, Settings.m, Settings.ng));
-        float z1 = Settings.z1 * .25f, z2 = Settings.z2 * .25f;
-        var quads = MuzzleModel.quads;
+        Motion motion = motions.computeIfAbsent(id, key -> new Motion());
+        motion.open += (target - motion.open) * (float) (1 - Math.exp(-(now - motion.last) / 50.0));
+        motion.last = now;
+        MuzzlePose pose = MuzzlePose.of(shape, motion.open, look.upper, look.lower,
+                new MuzzlePose.Scales(look.ie, look.uo, look.m, look.ng));
+        float z1 = look.z1 * .25f, z2 = look.z2 * .25f;
 
         poseStack.pushPose();
         getParentModel().head.translateAndRotate(poseStack);

@@ -15,7 +15,7 @@ modId="minecraft"
 type="required"
 versionRange="[${minecraft}]"
 ordering="NONE"
-side="CLIENT"
+side="BOTH"
 
 [[dependencies.vocalmouth]]
 modId="voicechat"

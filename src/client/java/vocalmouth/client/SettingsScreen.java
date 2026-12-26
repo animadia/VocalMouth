@@ -46,6 +46,10 @@ public final class SettingsScreen extends VmScreen {
         step("Maju bawah", () -> "" + Settings.z2 * .25f, d -> Settings.z2 = clamp(Settings.z2 + d, -8, 8));
         add("Edit: " + (Settings.furry ? "Furry" : "Mulut"), left(), 150, () -> Compat.open(new EditScreen()));
         row++;
+        toggle(() -> "Bagikan ke pemain: " + onOff(Settings.share) + Sync.status(), () -> {
+            Settings.share = !Settings.share;
+            Settings.save();
+        });
 
         // baris bawah: teks tes
         int wide = width / 2 - 203;

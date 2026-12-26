@@ -24,6 +24,8 @@ public final class Settings {
 
     public static int size = 100;   // ukuran mulut pixel (%)
 
+    public static boolean share = true;   // bagikan tampilan ke pemain lain
+
     private Settings() {}
 
     private static Path file() {
@@ -52,6 +54,7 @@ public final class Settings {
         m = number(p, "m", 4, 0, 40);
         ng = number(p, "ng", 3, 0, 40);
         size = number(p, "size", 100, 30, 150);
+        share = Boolean.parseBoolean(p.getProperty("share", "true"));
         text = p.getProperty("text", DEFAULT_TEXT);
         who = "cewe".equals(p.getProperty("who")) ? "cewe" : "cowo";
         x = number(p, "x", 0, -8, 8);
@@ -80,6 +83,7 @@ public final class Settings {
         p.setProperty("z2", "" + z2);
         p.setProperty("who", who);
         p.setProperty("text", text);
+        p.setProperty("share", "" + share);
         p.setProperty("size", "" + size);
         p.setProperty("ie", "" + ie);
         p.setProperty("uo", "" + uo);

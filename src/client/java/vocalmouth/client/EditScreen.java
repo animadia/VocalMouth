@@ -114,6 +114,7 @@ public final class EditScreen extends VmScreen {
 
     @Override
     protected void init() {
+        Sync.editing = true;
         if (furry && MuzzleModel.cubes.isEmpty()) MuzzleModel.loadBuiltIn();
         int x = left(), y = top();
         if (furry) {
@@ -382,6 +383,7 @@ public final class EditScreen extends VmScreen {
     /** Perubahan disimpan otomatis saat layar ditutup. */
     @Override
     public void removed() {
+        Sync.editing = false;
         if (changed) saveAll();
         else Settings.save();
         Talking.stopPreview();
