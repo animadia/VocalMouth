@@ -15,6 +15,7 @@ import net.minecraft.resources.Identifier;
 /** Bagian yang sama untuk Fabric, Forge, dan NeoForge. */
 public final class VocalMouth {
     public static Path configDir;
+    private static int ticks;
 
     private VocalMouth() {}
 
@@ -35,6 +36,7 @@ public final class VocalMouth {
 
     public static void tick(KeyMapping menu) {
         Sync.tick();
+        if (++ticks % 20 == 0 && !Sync.editing) MuzzleModel.watch();
         while (menu.consumeClick()) Compat.open(new SettingsScreen());
     }
 

@@ -30,9 +30,11 @@ loom {
 // bagian yang berbeda antar versi Minecraft
 def openCompat = project.minecraft_version.startsWith('26.1') ? 'open-261' : 'open-262'
 def guiCompat = project.minecraft_version.startsWith('26.4') ? 'gui-264' : 'gui-261'
+def folderCompat = project.minecraft_version.startsWith('26.1') || project.minecraft_version.startsWith('26.2') ? 'folder-261' : 'folder-263'
 sourceSets.client.java {
 	srcDir "src/compat/${openCompat}"
 	srcDir "src/compat/${guiCompat}"
+	srcDir "src/compat/${folderCompat}"
 }
 
 dependencies {

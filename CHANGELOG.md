@@ -1,5 +1,14 @@
 # Catatan update
 
+## 0.8.0
+
+- Layar baru **Simpan & Blockbench** di menu K: Simpan, Simpan sebagai baru, Duplikat, Muat, dan Hapus preset. Preset disimpan di `config/vocalmouth/preset/<nama>/`.
+- Folder `config/vocalmouth/model/`: file `.bbmodel` di sana bisa dipakai sebagai moncong, dan model sekarang bisa diekspor ke sana.
+- Tombol "Edit moncong di Blockbench". Setelah disimpan di Blockbench, moncong di game berubah sendiri.
+- Rotasi kubus dan rotasi tekstur dari Blockbench ikut terbaca. Rotasi folder (grup) belum, putar kubusnya.
+- Perbaikan: berpindah ke set mulut yang belum pernah disimpan tidak lagi menghilangkan kata khusus.
+- Kredit: dibuat dengan Claude Sonnet 5.6, prompt oleh Augies1808.
+
 ## 0.7.0
 ### New
 - Multiplayer sharing: other players with VocalMouth see your mouth shapes, special words, size, position and furry muzzle.

@@ -131,6 +131,8 @@ public final class Mouths {
         try {
             JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
             JsonObject set = root.getAsJsonObject("D").getAsJsonObject(Settings.who);
+            // set yang belum pernah disimpan tidak boleh menghilangkan kata khusus
+            if (set == null) set = new JsonObject();
             for (var entry : set.entrySet()) {
                 var list = entry.getValue().getAsJsonObject().getAsJsonArray("px");
                 if (list.size() != W * H) continue;

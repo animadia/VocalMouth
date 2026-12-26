@@ -15,6 +15,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 def openCompat = minecraft_version.startsWith('26.1') ? 'open-261' : 'open-262'
 def guiCompat = minecraft_version.startsWith('26.4') ? 'gui-264' : 'gui-261'
+def folderCompat = minecraft_version.startsWith('26.1') || minecraft_version.startsWith('26.2') ? 'folder-261' : 'folder-263'
 
 // kode bersama dipakai langsung dari folder utama, kecuali bagian khusus Fabric
 sourceSets.main.java {
@@ -22,6 +23,7 @@ sourceSets.main.java {
     srcDir '../src/client/java'
     srcDir "../src/compat/${openCompat}"
     srcDir "../src/compat/${guiCompat}"
+    srcDir "../src/compat/${folderCompat}"
     exclude 'vocalmouth/fabric/**'
 }
 sourceSets.main.resources {
