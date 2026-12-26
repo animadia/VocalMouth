@@ -11,7 +11,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import net.fabricmc.loader.api.FabricLoader;
 import vocalmouth.core.Speech;
 import vocalmouth.core.Viseme;
 
@@ -81,7 +80,7 @@ public final class Mouths {
 
     /** Menulis gambar set saat ini ke config/vocalmouth.json (format sama dengan halaman uji). */
     public static boolean save() {
-        Path file = FabricLoader.getInstance().getConfigDir().resolve("vocalmouth.json");
+        Path file = VocalMouth.configDir.resolve("vocalmouth.json");
         try {
             JsonObject root = new JsonObject();
             if (Files.exists(file)) {
@@ -127,7 +126,7 @@ public final class Mouths {
         OWN.clear();
         WORDS.clear();
         offsetX = offsetY = 0;
-        Path file = FabricLoader.getInstance().getConfigDir().resolve("vocalmouth.json");
+        Path file = VocalMouth.configDir.resolve("vocalmouth.json");
         if (!Files.exists(file)) return "Belum ada config/vocalmouth.json, memakai mulut bawaan.";
         try {
             JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();

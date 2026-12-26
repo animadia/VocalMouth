@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[${forge},)"
+license="CC0-1.0"
+clientSideOnly=true
+
+[[mods]]
+modId="vocalmouth"
+version="${version}"
+displayName="VocalMouth"
+description="Mulut bergerak mengikuti chat dan suara."
+
+[[dependencies.vocalmouth]]
+modId="forge"
+mandatory=true
+versionRange="[${forge},)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.vocalmouth]]
+modId="minecraft"
+mandatory=true
+versionRange="[${minecraft}]"
+ordering="NONE"
+side="CLIENT"

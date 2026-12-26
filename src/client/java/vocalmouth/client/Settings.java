@@ -6,7 +6,6 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
-import net.fabricmc.loader.api.FabricLoader;
 
 /** Pengaturan dari menu, disimpan di config/vocalmouth.properties. */
 public final class Settings {
@@ -23,10 +22,12 @@ public final class Settings {
 
     public static int ie = 5, uo = 4, m = 4, ng = 3;   // skala vokal moncong (%)
 
+    public static int size = 100;   // ukuran mulut pixel (%)
+
     private Settings() {}
 
     private static Path file() {
-        return FabricLoader.getInstance().getConfigDir().resolve("vocalmouth.properties");
+        return VocalMouth.configDir.resolve("vocalmouth.properties");
     }
 
     public static void load() {
@@ -50,6 +51,7 @@ public final class Settings {
         uo = number(p, "uo", 4, 0, 40);
         m = number(p, "m", 4, 0, 40);
         ng = number(p, "ng", 3, 0, 40);
+        size = number(p, "size", 100, 30, 150);
         text = p.getProperty("text", DEFAULT_TEXT);
         who = "cewe".equals(p.getProperty("who")) ? "cewe" : "cowo";
         x = number(p, "x", 0, -8, 8);
@@ -78,6 +80,7 @@ public final class Settings {
         p.setProperty("z2", "" + z2);
         p.setProperty("who", who);
         p.setProperty("text", text);
+        p.setProperty("size", "" + size);
         p.setProperty("ie", "" + ie);
         p.setProperty("uo", "" + uo);
         p.setProperty("m", "" + m);

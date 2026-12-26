@@ -7,14 +7,13 @@
   "license": "CC0-1.0",
   "environment": "client",
   "entrypoints": {
-    "client": ["vocalmouth.client.VocalMouthClient"],
+    "client": ["vocalmouth.fabric.VocalMouthFabric"],
     "voicechat": ["vocalmouth.client.VoicePlugin"]
   },
   "suggests": { "voicechat": "*" },
-  "mixins": [{ "config": "vocalmouth.client.mixins.json", "environment": "client" }],
   "depends": {
     "fabricloader": ">=0.20.1",
-    "minecraft": "~26.1",
+    "minecraft": "~${minecraft}",
     "java": ">=25",
     "fabric-api": "*"
   }
