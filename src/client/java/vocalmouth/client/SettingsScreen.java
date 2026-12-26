@@ -6,11 +6,9 @@ import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 
-public final class SettingsScreen extends Screen {
+public final class SettingsScreen extends VmScreen {
     private int row, column;
 
     public SettingsScreen() {
@@ -46,7 +44,7 @@ public final class SettingsScreen extends Screen {
         slider(Settings.lower, 0, 90, 5, v -> "Buka bawah: " + v + "\u00b0", v -> Settings.lower = v);
         step("Maju atas", () -> "" + Settings.z1 * .25f, d -> Settings.z1 = clamp(Settings.z1 + d, -8, 8));
         step("Maju bawah", () -> "" + Settings.z2 * .25f, d -> Settings.z2 = clamp(Settings.z2 + d, -8, 8));
-        add("Edit: " + (Settings.furry ? "Furry" : "Mulut"), left(), 150, () -> minecraft.setScreen(new EditScreen()));
+        add("Edit: " + (Settings.furry ? "Furry" : "Mulut"), left(), 150, () -> Compat.open(new EditScreen()));
         row++;
 
         // baris bawah: teks tes
@@ -72,14 +70,13 @@ public final class SettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    protected void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         var self = minecraft.player;
         if (self == null) return;
         // preview kepala: kepala mengikuti kursor
         int x1 = width / 2 - 49, x2 = width / 2 + 49, y1 = top(), y2 = top() + 9 * 22 - 2;
         graphics.fill(x1, y1, x2, y2, 0xC0101010);
-        InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, x1, y1, x2, y2, 130, .72f, mouseX, mouseY, self);
+        preview(graphics, x1, y1, x2, y2, 130, .72f, mouseX, mouseY, self);
     }
 
     @Override
