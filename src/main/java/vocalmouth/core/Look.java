@@ -20,7 +20,7 @@ import java.util.zip.InflaterInputStream;
 /** Tampilan mulut satu pemain, dikirim ke pemain lain lewat server. */
 public final class Look {
     public static final int MAX_BYTES = 30000;
-    private static final int VERSION = 1, SHAPE_PIXELS = 96, MAX_ITEMS = 40, MAX_CUBES = 32;
+    private static final int VERSION = 1, VERSION_ROTATED = 2, SHAPE_PIXELS = 96, MAX_ITEMS = 40, MAX_CUBES = 32;
 
     public boolean furry, front = true;
     public int x, y, size = 100, upper = 8, lower = 30, z1, z2, ie = 5, uo = 4, m = 4, ng = 3;
@@ -40,7 +40,9 @@ public final class Look {
     private byte[] encode(boolean withCubes) {
         var bytes = new ByteArrayOutputStream();
         try (var out = new DataOutputStream(new DeflaterOutputStream(bytes))) {
-            out.writeByte(VERSION);
+            // versi 2 hanya dipakai kalau ada kubus berputar, supaya mod versi lama tetap bisa membaca sisanya
+            boolean turned = withCubes && cubes.stream().limit(MAX_CUBES).anyMatch(Muzzle.Cube::rotated);
+            out.writeByte(turned ? VERSION_ROTATED : VERSION);
             out.writeBoolean(furry);
             out.writeBoolean(front);
             for (int v : new int[] {x, y, size, upper, lower, z1, z2, ie, uo, m, ng}) out.writeShort(v);
@@ -70,6 +72,9 @@ public final class Look {
                 out.writeUTF(c.name.length() > 32 ? c.name.substring(0, 32) : c.name);
                 out.writeByte(c.group);
                 for (double v : new double[] {c.x, c.y, c.z, c.w, c.h, c.d}) out.writeFloat((float) v);
+                if (turned) {
+                    for (double v : new double[] {c.rx, c.ry, c.rz, c.px, c.py, c.pz}) out.writeFloat((float) v);
+                }
                 for (int[] face : c.faces) {
                     for (int pixel : face) out.writeInt(pixel);
                 }
@@ -84,7 +89,8 @@ public final class Look {
     public static Look decode(byte[] data) throws IOException {
         if (data.length > MAX_BYTES) throw new IOException("terlalu besar");
         var in = new DataInputStream(new InflaterInputStream(new ByteArrayInputStream(data)));
-        if (in.readByte() != VERSION) throw new IOException("versi tidak dikenal");
+        int version = in.readByte();
+        if (version != VERSION && version != VERSION_ROTATED) throw new IOException("versi tidak dikenal");
         var look = new Look();
         look.furry = in.readBoolean();
         look.front = in.readBoolean();
@@ -114,6 +120,14 @@ public final class Look {
             var cube = new Muzzle.Cube(name, group,
                     number(in.readFloat(), -16, 16), number(in.readFloat(), -16, 16), number(in.readFloat(), -16, 16),
                     number(in.readFloat(), 0, 16), number(in.readFloat(), 0, 16), number(in.readFloat(), 0, 16));
+            if (version == VERSION_ROTATED) {
+                cube.rx = number(in.readFloat(), -360, 360);
+                cube.ry = number(in.readFloat(), -360, 360);
+                cube.rz = number(in.readFloat(), -360, 360);
+                cube.px = number(in.readFloat(), -32, 32);
+                cube.py = number(in.readFloat(), -32, 32);
+                cube.pz = number(in.readFloat(), -32, 32);
+            }
             for (int[] face : cube.faces) {
                 for (int p = 0; p < face.length; p++) face[p] = in.readInt();
             }

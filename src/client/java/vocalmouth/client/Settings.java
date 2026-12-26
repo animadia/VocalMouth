@@ -41,6 +41,10 @@ public final class Settings {
                 return;
             }
         }
+        parse(p);
+    }
+
+    private static void parse(Properties p) {
         chat = Boolean.parseBoolean(p.getProperty("chat", "true"));
         voice = Boolean.parseBoolean(p.getProperty("voice", "true"));
         front = Boolean.parseBoolean(p.getProperty("front", "true"));
@@ -71,7 +75,41 @@ public final class Settings {
         }
     }
 
+    /** Pengaturan tampilan yang ikut disimpan di preset; sisanya milik pemain. */
+    private static final String[] APPEARANCE = {
+        "furry", "front", "who", "upper", "lower", "z1", "z2", "ie", "uo", "m", "ng", "size", "x", "y"
+    };
+
     public static void save() {
+        try (Writer out = Files.newBufferedWriter(file())) {
+            all().store(out, "VocalMouth");
+        } catch (IOException ignored) {
+            // pengaturan tetap berlaku sampai game ditutup
+        }
+    }
+
+    static void savePreset(Path target) throws IOException {
+        Properties current = all(), out = new Properties();
+        for (String key : APPEARANCE) out.setProperty(key, current.getProperty(key));
+        try (Writer writer = Files.newBufferedWriter(target)) {
+            out.store(writer, "VocalMouth preset");
+        }
+    }
+
+    static void loadPreset(Path source) throws IOException {
+        if (!Files.isRegularFile(source)) return;
+        Properties saved = new Properties(), merged = all();
+        try (Reader in = Files.newBufferedReader(source)) {
+            saved.load(in);
+        }
+        for (String key : APPEARANCE) {
+            if (saved.containsKey(key)) merged.setProperty(key, saved.getProperty(key));
+        }
+        parse(merged);
+        save();
+    }
+
+    private static Properties all() {
         Properties p = new Properties();
         p.setProperty("chat", "" + chat);
         p.setProperty("voice", "" + voice);
@@ -93,10 +131,6 @@ public final class Settings {
         p.setProperty("y", "" + y);
         p.setProperty("sensitivity", "" + sensitivity);
         p.setProperty("speed", "" + speed);
-        try (Writer out = Files.newBufferedWriter(file())) {
-            p.store(out, "VocalMouth");
-        } catch (IOException ignored) {
-            // pengaturan tetap berlaku sampai game ditutup
-        }
+        return p;
     }
 }

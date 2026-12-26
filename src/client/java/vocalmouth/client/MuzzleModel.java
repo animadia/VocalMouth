@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.List;
 import vocalmouth.core.Muzzle;
 
@@ -16,18 +17,29 @@ public final class MuzzleModel {
     public static String status = "";
     private static List<Muzzle.Quad> fallback;
 
+    private static String stamp = "";
+
     private MuzzleModel() {}
 
-    private static Path file() {
+    /** Berubah setiap kali file ditulis ulang, juga oleh Blockbench. */
+    private static String stamp() {
+        try {
+            var info = Files.readAttributes(file(), BasicFileAttributes.class);
+            return info.lastModifiedTime().toMillis() + ":" + info.size();
+        } catch (IOException missing) {
+            return "";
+        }
+    }
+
+    static Path file() {
         return VocalMouth.configDir.resolve("moncong.bbmodel");
     }
 
     public static String load() {
+        stamp = stamp();
         if (Files.exists(file())) {
             try {
-                if (Files.size(file()) > 4_000_000) throw new IOException("file lebih dari 4 MB");
-                use(Muzzle.load(Files.readString(file())));
-                return status = "Moncong: file sendiri";
+                return read();
             } catch (IOException | RuntimeException e) {
                 loadBuiltIn();
                 return status = "Moncong: file rusak, pakai bawaan";
@@ -35,6 +47,43 @@ public final class MuzzleModel {
         }
         loadBuiltIn();
         return status = "Moncong: bawaan";
+    }
+
+    private static String read() throws IOException {
+        String text = check(file());
+        use(Muzzle.load(text));
+        return status = Muzzle.rotatedFolder(text) ? "Moncong: rotasi folder diabaikan, putar kubusnya" : "Moncong: file sendiri";
+    }
+
+    /** Isi file kalau bisa dipakai sebagai moncong; melempar kalau tidak. */
+    static String check(Path path) throws IOException {
+        if (Files.size(path) > 4_000_000) throw new IOException("file lebih dari 4 MB");
+        String text = Files.readString(path);
+        Muzzle.load(text);
+        return text;
+    }
+
+    /** Memuat ulang kalau file diubah dari luar game. File yang belum utuh tidak menghapus model lama. */
+    static void watch() {
+        String now = stamp();
+        if (now.equals(stamp)) return;
+        stamp = now;
+        if (now.isEmpty()) {
+            load();
+            return;
+        }
+        try {
+            read();
+        } catch (IOException | RuntimeException e) {
+            status = "Moncong: file belum bisa dibaca, model lama dipakai";
+        }
+    }
+
+    /** Menulis model sekarang ke file aktif kalau belum ada, supaya bisa dibuka di Blockbench. */
+    static void ensureFile() throws IOException {
+        if (Files.exists(file())) return;
+        Files.writeString(file(), Muzzle.save(cubes));
+        stamp = stamp();
     }
 
     /** Model bawaan untuk pemain lain yang modelnya tidak ikut terkirim. */
@@ -73,6 +122,7 @@ public final class MuzzleModel {
                 Files.copy(file(), file().resolveSibling("moncong.bbmodel.bak"), StandardCopyOption.REPLACE_EXISTING);
             }
             Files.writeString(file(), Muzzle.save(cubes));
+            stamp = stamp();
             status = "Moncong: file sendiri";
             return true;
         } catch (IOException | RuntimeException e) {

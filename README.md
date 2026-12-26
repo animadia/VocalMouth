@@ -11,8 +11,14 @@ A Minecraft Java mod that moves your character's mouth when you chat or talk, so
 - Lip sync from chat (syllable shapes tuned for Indonesian) and from [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) (by loudness)
 - Pixel mouth or 3D furry muzzle
 - In-game editor with color picker, skin eyedropper and special words
-- Blockbench `.bbmodel` muzzle support
+- Save, duplicate and load presets
+- Blockbench `.bbmodel` muzzle support, reloaded live when you save
 - Multiplayer: others with the mod see your design
+
+## Blockbench
+
+In the **K** menu open **Simpan & Blockbench**. Edit the current muzzle directly, or drop your own `.bbmodel` into `config/vocalmouth/model/`.
+Cubes must be inside folders named `grup1` (upper) and `grup2` (lower). Cube rotation works; folder rotation and meshes are ignored.
 
 ## Requirements
 

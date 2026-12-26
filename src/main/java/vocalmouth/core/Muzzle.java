@@ -32,6 +32,8 @@ public final class Muzzle {
         public final String name;
         public final int group;
         public double x, y, z, w, h, d;
+        /** Rotasi Blockbench (derajat) dan titik putarnya, relatif terhadap tengah kubus, ruang Blockbench. */
+        public double rx, ry, rz, px, py, pz;
         /** Pixel ARGB per sisi, 0 = transparan; dilihat dari luar, baris atas dulu. */
         public final int[][] faces = new int[6][];
 
@@ -46,6 +48,8 @@ public final class Muzzle {
             this.d = d;
             for (int side = 0; side < 6; side++) faces[side] = new int[columns(side) * rows(side)];
         }
+
+        public boolean rotated() { return rx != 0 || ry != 0 || rz != 0; }
 
         public int columns(int side) { return pixels(side == 2 || side == 3 ? d : w); }
 
@@ -103,7 +107,10 @@ public final class Muzzle {
             List<Texture> textures, List<Cube> out) {
         if (node instanceof String id) {
             Map<?, ?> element = elements.get(id);
-            if (group != 0 && element != null && out.size() < 128) out.add(cube(element, group, textures));
+            // mesh, locator, dan tipe lain tidak punya from/to, jadi dilewati
+            if (group != 0 && element != null && element.get("from") != null && element.get("to") != null && out.size() < 128) {
+                out.add(cube(element, group, textures));
+            }
             return;
         }
         Map<?, ?> folder = map(node);
@@ -119,6 +126,18 @@ public final class Muzzle {
         Cube cube = new Cube(name.isEmpty() ? "kubus" : name, group,
                 -Math.max(a[0], b[0]), Math.min(a[1], b[1]) - 28, -Math.max(a[2], b[2]),
                 Math.max(.1, Math.abs(b[0] - a[0])), Math.max(.1, Math.abs(b[1] - a[1])), Math.max(.1, Math.abs(b[2] - a[2])));
+        if (element.get("rotation") != null) {
+            double[] turn = numbers(element.get("rotation"), 3);
+            double[] origin = element.get("origin") != null ? numbers(element.get("origin"), 3) : new double[3];
+            cube.rx = turn[0];
+            cube.ry = turn[1];
+            cube.rz = turn[2];
+            if (cube.rotated()) {
+                cube.px = origin[0] - (a[0] + b[0]) / 2;
+                cube.py = origin[1] - (a[1] + b[1]) / 2;
+                cube.pz = origin[2] - (a[2] + b[2]) / 2;
+            }
+        }
         Map<?, ?> faces = map(element.get("faces"));
         for (int side = 0; side < 6; side++) {
             Map<?, ?> face = map(faces.get(BB[side]));
@@ -127,10 +146,15 @@ public final class Muzzle {
             double[] uv = numbers(face.get("uv"), 4);
             double kx = t.image.getWidth() / t.width, ky = t.image.getHeight() / t.height;
             int columns = cube.columns(side), rows = cube.rows(side);
+            // putaran tekstur per sisi di Blockbench (searah jarum jam)
+            int spin = face.get("rotation") instanceof Double r ? Math.floorMod(r.intValue(), 360) : 0;
             for (int row = 0; row < rows; row++) {
                 for (int column = 0; column < columns; column++) {
-                    int tx = pixel((uv[0] + (uv[2] - uv[0]) * (column + .5) / columns) * kx, t.image.getWidth());
-                    int ty = pixel((uv[1] + (uv[3] - uv[1]) * (row + .5) / rows) * ky, t.image.getHeight());
+                    double u = (column + .5) / columns, v = (row + .5) / rows;
+                    double s = spin == 90 ? v : spin == 180 ? 1 - u : spin == 270 ? 1 - v : u;
+                    double q = spin == 90 ? 1 - u : spin == 180 ? 1 - v : spin == 270 ? u : v;
+                    int tx = pixel((uv[0] + (uv[2] - uv[0]) * s) * kx, t.image.getWidth());
+                    int ty = pixel((uv[1] + (uv[3] - uv[1]) * q) * ky, t.image.getHeight());
                     int argb = t.image.getRGB(tx, ty);
                     int index = row * columns + column;
                     // sisi atas/bawah di Blockbench terputar 180 derajat terhadap halaman uji
@@ -167,7 +191,9 @@ public final class Muzzle {
                 };
                 int[] px = turned(cube, side);
                 int columns = cube.columns(side), rows = cube.rows(side);
-                float[] normal = {(float) -p[3][0], (float) -p[3][1], (float) p[3][2]};
+                double[] n = rotate(cube, p[3][0], p[3][1], p[3][2]);
+                float[] normal = {(float) -n[0], (float) -n[1], (float) n[2]};
+                double[] pivot = {(x1 + x2) / 2 + cube.px, (y1 + y2) / 2 + cube.py, (z1 + z2) / 2 + cube.pz};
                 for (int i = 0; i < px.length; i++) {
                     if (px[i] == 0) continue;
                     float[] points = new float[12];
@@ -177,6 +203,10 @@ public final class Muzzle {
                         double v = (i / columns + corners[c][1]) / (double) rows;
                         double[] q = new double[3];
                         for (int k = 0; k < 3; k++) q[k] = p[0][k] + p[1][k] * u + p[2][k] * v;
+                        if (cube.rotated()) {
+                            double[] r = rotate(cube, q[0] - pivot[0], q[1] - pivot[1], q[2] - pivot[2]);
+                            for (int k = 0; k < 3; k++) q[k] = pivot[k] + r[k];
+                        }
                         points[c * 3] = (float) -q[0];
                         points[c * 3 + 1] = (float) (24 - q[1]);
                         points[c * 3 + 2] = (float) q[2];
@@ -188,7 +218,29 @@ public final class Muzzle {
         return out;
     }
 
-    /** Menulis .bbmodel yang bisa dibuka di Blockbench. Rotasi kubus tidak disimpan. */
+    /** Urutan Blockbench: putar X dulu, lalu Y, lalu Z. */
+    private static double[] rotate(Cube cube, double x, double y, double z) {
+        if (!cube.rotated()) return new double[] {x, y, z};
+        double a = Math.toRadians(cube.rx), b = Math.toRadians(cube.ry), c = Math.toRadians(cube.rz);
+        double y1 = y * Math.cos(a) - z * Math.sin(a), z1 = y * Math.sin(a) + z * Math.cos(a);
+        double x2 = x * Math.cos(b) + z1 * Math.sin(b), z2 = z1 * Math.cos(b) - x * Math.sin(b);
+        return new double[] {x2 * Math.cos(c) - y1 * Math.sin(c), x2 * Math.sin(c) + y1 * Math.cos(c), z2};
+    }
+
+    /** true kalau ada folder yang diputar: rotasi folder tidak dibaca. */
+    public static boolean rotatedFolder(String bbmodel) {
+        Map<?, ?> root = map(Json.parse(bbmodel));
+        List<Object> nodes = new ArrayList<>(list(root.get("outliner")));
+        nodes.addAll(list(root.get("groups")));
+        for (int i = 0; i < nodes.size() && i < 2000; i++) {
+            Map<?, ?> folder = map(nodes.get(i));
+            for (Object angle : list(folder.get("rotation"))) if (angle instanceof Double d && d != 0) return true;
+            nodes.addAll(list(folder.get("children")));
+        }
+        return false;
+    }
+
+    /** Menulis .bbmodel yang bisa dibuka di Blockbench. Rotasi kubus ikut disimpan. */
     public static String save(List<Cube> cubes) {
         int width = 128, x = 0, y = 0, tall = 0;
         List<int[]> spots = new ArrayList<>();
@@ -221,7 +273,9 @@ public final class Muzzle {
                         .append(at[0] + columns).append(',').append(at[1] + rows).append("],\"texture\":0}");
             }
             join(elements).append("{\"name\":\"").append(cube.name).append("\",\"type\":\"cube\",\"uuid\":\"").append(id)
-                    .append("\",\"box_uv\":false,\"autouv\":0,\"origin\":[0,25,-4],\"from\":")
+                    .append("\",\"box_uv\":false,\"autouv\":0,\"origin\":").append(origin(cube))
+                    .append(",\"rotation\":").append(Arrays.toString(new double[] {round(cube.rx), round(cube.ry), round(cube.rz)}))
+                    .append(",\"from\":")
                     .append(Arrays.toString(new double[] {round(-(cube.x + cube.w)), round(cube.y + 28), round(-(cube.z + cube.d))}))
                     .append(",\"to\":")
                     .append(Arrays.toString(new double[] {round(-cube.x), round(cube.y + cube.h + 28), round(-cube.z)}))
@@ -245,6 +299,11 @@ public final class Muzzle {
                 + UUID.randomUUID() + "\",\"width\":" + width + ",\"height\":" + height + ",\"uv_width\":" + width
                 + ",\"uv_height\":" + height + ",\"source\":\"data:image/png;base64,"
                 + Base64.getEncoder().encodeToString(png.toByteArray()) + "\"}]}";
+    }
+
+    private static String origin(Cube c) {
+        if (!c.rotated()) return "[0,25,-4]";
+        return Arrays.toString(new double[] {round(-(c.x + c.w / 2) + c.px), round(c.y + c.h / 2 + 28 + c.py), round(-(c.z + c.d / 2) + c.pz)});
     }
 
     private static StringBuilder join(StringBuilder b) { return b.length() == 0 ? b : b.append(','); }
@@ -288,8 +347,6 @@ public final class Muzzle {
         for (Texture t : textures) if (t != null && t.uuid.equals(ref)) return t;
         return null;
     }
-
-    private static int cells(double size) { return (int) Math.max(1, Math.min(32, Math.round(Math.abs(size)))); }
 
     private static int pixel(double v, int size) { return (int) Math.max(0, Math.min(size - 1, Math.floor(v))); }
 

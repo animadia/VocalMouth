@@ -50,6 +50,8 @@ public final class SettingsScreen extends VmScreen {
             Settings.share = !Settings.share;
             Settings.save();
         });
+        add("Simpan & Blockbench", left(), 150, () -> Compat.open(new PresetScreen()));
+        row++;
 
         // baris bawah: teks tes
         int wide = width / 2 - 203;
