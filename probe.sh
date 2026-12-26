@@ -4,4 +4,4 @@ find ~/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i minecraft | grep -v -
 CP=$(tr '\n' ':' < jars.txt)
 : > all.txt; for j in $(cat jars.txt); do unzip -Z1 $j | grep '\.class$' >> all.txt; done
 p(){ echo "##### $1"; javap -cp "$CP" "$1" 2>&1 | grep -E "${2:-.}" | head -${3:-60}; }
-for c in 'net.minecraft.util.Util$OS' com.mojang.blaze3d.Blaze3D net.minecraft.Util\$OS; do p $c 'open|class|Error'; done
+for c in 'net.minecraft.util.Util$OS' com.mojang.blaze3d.Blaze3D 'net.minecraft.Util$OS'; do p "$c" 'open|class|rror'; done
