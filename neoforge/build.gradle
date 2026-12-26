@@ -51,5 +51,6 @@ dependencies {
 processResources {
     def values = [version: modVersion, minecraft: minecraft_version]
     inputs.properties values
+    from '../src/main/resources/assets/vocalmouth/icon.png'
     filesMatching('META-INF/neoforge.mods.toml') { expand values }
 }

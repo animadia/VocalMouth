@@ -4,6 +4,9 @@
   "version": "${version}",
   "name": "VocalMouth",
   "description": "Mulut bergerak mengikuti pesan chat.",
+  "authors": ["Augies1808"],
+  "contact": { "homepage": "https://www.youtube.com/@Augies1808" },
+  "icon": "assets/vocalmouth/icon.png",
   "license": "CC0-1.0",
   "environment": "client",
   "entrypoints": {

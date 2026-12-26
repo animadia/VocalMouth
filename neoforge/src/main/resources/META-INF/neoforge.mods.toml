@@ -4,6 +4,10 @@ license="CC0-1.0"
 modId="vocalmouth"
 version="${version}"
 displayName="VocalMouth"
+authors="Augies1808"
+credits="Augies1808"
+displayURL="https://www.youtube.com/@Augies1808"
+logoFile="icon.png"
 description="Mulut bergerak mengikuti chat dan suara."
 
 [[dependencies.vocalmouth]]

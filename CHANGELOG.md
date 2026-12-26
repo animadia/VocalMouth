@@ -1,5 +1,12 @@
 # Catatan update
 
+## 0.6.1
+- Ikon mod baru.
+- Pembuat: Augies1808. Dukung di https://www.youtube.com/@Augies1808
+
+Pilih satu jar sesuai loader dan versi Minecraft. Versi Fabric juga memerlukan Fabric API.
+Build NeoForge dan Forge masih baru dan belum diuji di dalam game.
+
 ## 0.6.0
 ### Baru
 - Pemilih warna: kotak warna, slider RGB, kode HEX, dan pipet dari skin pemain.
