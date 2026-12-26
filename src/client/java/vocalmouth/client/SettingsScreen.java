@@ -15,43 +15,65 @@ public final class SettingsScreen extends VmScreen {
         super(Component.literal("VocalMouth"));
     }
 
+    private boolean confirmDefault;
+
     @Override
     protected void init() {
         column = 0;
         row = 0;
-        toggle(() -> "Gerak dari chat: " + onOff(Settings.chat), () -> Settings.chat = !Settings.chat);
-        toggle(() -> "Gerak dari Voice Chat: " + onOff(Settings.voice), () -> Settings.voice = !Settings.voice);
-        toggle(() -> "Set mulut: " + Settings.who, () -> {
-            Settings.who = Settings.who.equals("cowo") ? "cewe" : "cowo";
-            Mouths.load();
-        });
-        toggle(() -> "Di depan lapisan luar: " + onOff(Settings.front), () -> Settings.front = !Settings.front);
-        step("Naik/turun", () -> "" + Settings.y * .25f, d -> Settings.y = clamp(Settings.y + d, -8, 8));
-        step("Kiri/kanan", () -> "" + Settings.x * .25f, d -> Settings.x = clamp(Settings.x + d, -8, 8));
-        slider(Settings.sensitivity, 1, 10, 1, v -> "Sensitivitas: " + v, v -> Settings.sensitivity = v);
-        slider(Settings.speed, 140, 500, 20, v -> "Suku kata: " + v + " ms", v -> Settings.speed = v);
-        toggle(this::micStatus, () -> {});
-
-        // kolom kanan: moncong furry
-        column = 1;
-        row = 0;
-        toggle(() -> "Mode: " + (Settings.furry ? "Furry" : "Pixel"), () -> {
+        // kolom kiri: berlaku untuk kedua mode
+        toggle(() -> "Mode: " + (Settings.furry ? "Furry" : "Mulut"), () -> {
             Settings.furry = !Settings.furry;
             Settings.save();
+            confirmDefault = false;
             rebuildWidgets();
         });
-        slider(Settings.upper, 0, 12, 1, v -> "Buka atas: " + v + "\u00b0", v -> Settings.upper = v);
-        slider(Settings.lower, 0, 90, 5, v -> "Buka bawah: " + v + "\u00b0", v -> Settings.lower = v);
-        step("Maju atas", () -> "" + Settings.z1 * .25f, d -> Settings.z1 = clamp(Settings.z1 + d, -8, 8));
-        step("Maju bawah", () -> "" + Settings.z2 * .25f, d -> Settings.z2 = clamp(Settings.z2 + d, -8, 8));
-        add("Edit: " + (Settings.furry ? "Furry" : "Mulut"), left(), 150, () -> Compat.open(new EditScreen()));
-        row++;
-        toggle(() -> "Bagikan ke pemain: " + onOff(Settings.share) + Sync.status(), () -> {
-            Settings.share = !Settings.share;
-            Settings.save();
+        toggle(() -> "Gerak dari chat: " + onOff(Settings.chat), () -> Settings.chat = !Settings.chat);
+        toggle(() -> "Gerak dari Voice Chat: " + onOff(Settings.voice), () -> Settings.voice = !Settings.voice);
+        slider(Settings.sensitivity, 1, 10, 1, v -> "Sensitivitas: " + v, v -> Settings.sensitivity = v);
+        slider(Settings.speed, 140, 500, 20, v -> "Suku kata: " + v + " ms", v -> Settings.speed = v);
+        toggle(() -> "Bagikan ke pemain: " + onOff(Settings.share) + Sync.status(), () -> Settings.share = !Settings.share);
+        toggle(this::micStatus, () -> {});
+
+        // kolom kanan: hanya fitur mode yang sedang dipakai
+        column = 1;
+        row = 0;
+        if (Settings.furry) {
+            slider(Settings.upper, 0, 12, 1, v -> "Buka atas: " + v + "\u00b0", v -> Settings.upper = v);
+            slider(Settings.lower, 0, 90, 5, v -> "Buka bawah: " + v + "\u00b0", v -> Settings.lower = v);
+            step("Maju atas", () -> "" + Settings.z1 * .25f, d -> Settings.z1 = clamp(Settings.z1 + d, -8, 8));
+            step("Maju bawah", () -> "" + Settings.z2 * .25f, d -> Settings.z2 = clamp(Settings.z2 + d, -8, 8));
+            add("Edit Furry", left(), 150, () -> Compat.open(new EditScreen()));
+            row++;
+            add("Blockbench", left(), 150, () -> Compat.open(new BlockbenchScreen()));
+        } else {
+            toggle(() -> "Set mulut: " + Settings.who, () -> {
+                Settings.who = Settings.who.equals("cowo") ? "cewe" : "cowo";
+                Mouths.load();
+            });
+            step("Naik/turun", () -> "" + Settings.y * .25f, d -> Settings.y = clamp(Settings.y + d, -8, 8));
+            step("Kiri/kanan", () -> "" + Settings.x * .25f, d -> Settings.x = clamp(Settings.x + d, -8, 8));
+            toggle(() -> "Di depan lapisan luar: " + onOff(Settings.front), () -> Settings.front = !Settings.front);
+            add("Edit Mulut", left(), 150, () -> Compat.open(new EditScreen()));
+        }
+
+        row = 7;
+        column = 0;
+        add("Save", left(), 150, () -> Compat.open(new PresetScreen(new SettingsScreen())));
+        column = 1;
+        add(confirmDefault ? "Yakin? Klik lagi" : "Default " + (Settings.furry ? "Furry" : "Mulut"), left(), 150, () -> {
+            if (confirmDefault) {
+                Settings.defaults();
+                if (Settings.furry) {
+                    MuzzleModel.loadBuiltIn();
+                    MuzzleModel.save();
+                } else {
+                    Mouths.defaults();
+                }
+            }
+            confirmDefault = !confirmDefault;
+            rebuildWidgets();
         });
-        add("Simpan & Blockbench", left(), 150, () -> Compat.open(new PresetScreen()));
-        row++;
 
         // baris bawah: teks tes
         int wide = width / 2 - 203;
@@ -77,6 +99,7 @@ public final class SettingsScreen extends VmScreen {
 
     @Override
     protected void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        Workspace.header(graphics, font, width);
         var self = minecraft.player;
         if (self == null) return;
         // preview kepala: kepala mengikuti kursor
@@ -96,7 +119,7 @@ public final class SettingsScreen extends VmScreen {
     }
 
     private int top() {
-        return Math.max(4, height / 2 - 120);
+        return Math.max(16, height / 2 - 120);
     }
 
     private int left() {

@@ -35,7 +35,7 @@ final class ColorScreen extends VmScreen {
 
     private int skinX() { return width / 2 + 90; }
 
-    private int top() { return Math.max(20, height / 2 - 112); }
+    private int top() { return Math.max(28, height / 2 - 112); }
 
     private int faceY() { return top() + BOX + 8; }
 
@@ -170,6 +170,7 @@ final class ColorScreen extends VmScreen {
             rebuildLater = false;
             rebuildWidgets();
         }
+        Workspace.header(graphics, font, width);
         for (int y = 0; y < BOX; y += 4) {
             for (int x = 0; x < BOX; x += 4) {
                 graphics.fill(boxX() + x, top() + y, boxX() + x + 4, top() + y + 4,

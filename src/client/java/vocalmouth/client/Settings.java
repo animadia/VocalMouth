@@ -26,6 +26,8 @@ public final class Settings {
 
     public static boolean share = true;   // bagikan tampilan ke pemain lain
 
+    static String preset = "", savedSignature = "";
+
     private Settings() {}
 
     private static Path file() {
@@ -60,6 +62,8 @@ public final class Settings {
         size = number(p, "size", 100, 30, 150);
         share = Boolean.parseBoolean(p.getProperty("share", "true"));
         text = p.getProperty("text", DEFAULT_TEXT);
+        preset = vocalmouth.core.Presets.clean(p.getProperty("preset", ""));
+        savedSignature = p.getProperty("savedSignature", "");
         who = "cewe".equals(p.getProperty("who")) ? "cewe" : "cowo";
         x = number(p, "x", 0, -8, 8);
         y = number(p, "y", 0, -8, 8);
@@ -86,6 +90,32 @@ public final class Settings {
         } catch (IOException ignored) {
             // pengaturan tetap berlaku sampai game ditutup
         }
+    }
+
+    /** Nilai pengaturan tampilan sebagai satu teks. */
+    static String appearance() {
+        Properties p = all();
+        StringBuilder out = new StringBuilder();
+        for (String key : APPEARANCE) out.append(key).append('=').append(p.getProperty(key)).append(';');
+        return out.toString();
+    }
+
+    /** Mengembalikan angka pengaturan mode yang sedang dipakai ke bawaan. */
+    static void defaults() {
+        if (furry) {
+            upper = 8;
+            lower = 30;
+            z1 = z2 = 0;
+            ie = 5;
+            uo = 4;
+            m = 4;
+            ng = 3;
+        } else {
+            front = true;
+            x = y = 0;
+            size = 100;
+        }
+        save();
     }
 
     static void savePreset(Path target) throws IOException {
@@ -121,6 +151,8 @@ public final class Settings {
         p.setProperty("z2", "" + z2);
         p.setProperty("who", who);
         p.setProperty("text", text);
+        p.setProperty("preset", preset);
+        p.setProperty("savedSignature", savedSignature);
         p.setProperty("share", "" + share);
         p.setProperty("size", "" + size);
         p.setProperty("ie", "" + ie);

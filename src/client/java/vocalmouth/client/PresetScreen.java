@@ -4,16 +4,19 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** Simpan, muat, dan duplikat tampilan; impor dan ekspor model Blockbench. */
-public final class PresetScreen extends VmScreen {
-    private int preset, model;
+/** Halaman Save: simpan, muat, duplikat, dan hapus preset. */
+final class PresetScreen extends VmScreen {
+    private final Screen parent;
+    private int preset = -1;
     private String name = "", note = "", confirm = "";
-    private List<String> presets = List.of(), models = List.of();
+    private List<String> presets = List.of();
 
-    public PresetScreen() {
-        super(Component.literal("Simpan & Blockbench"));
+    PresetScreen(Screen parent) {
+        super(Component.literal("Save"));
+        this.parent = parent;
     }
 
     private interface Task {
@@ -21,7 +24,7 @@ public final class PresetScreen extends VmScreen {
     }
 
     private int top() {
-        return Math.max(4, height / 2 - 112);
+        return Math.max(16, height / 2 - 100);
     }
 
     private Button add(String label, int x, int row, int w, Runnable action) {
@@ -29,10 +32,6 @@ public final class PresetScreen extends VmScreen {
                 .pos(x, top() + row * 22)
                 .size(w, 20)
                 .build());
-    }
-
-    private void label(String text, int x, int row, int w) {
-        add(text, x, row, w, () -> {}).active = false;
     }
 
     private void run(Task task) {
@@ -59,22 +58,10 @@ public final class PresetScreen extends VmScreen {
         return presets.isEmpty() ? "" : presets.get(Math.floorMod(preset, presets.size()));
     }
 
-    private String file() {
-        return models.isEmpty() ? "" : models.get(Math.floorMod(model, models.size()));
-    }
-
-    private void picker(String text, int x, int row, java.util.function.IntConsumer move) {
-        label(text, x + 22, row, 156);
-        add("<", x, row, 20, () -> {
-            move.accept(-1);
-            confirm = "";
-            rebuildWidgets();
-        });
-        add(">", x + 180, row, 20, () -> {
-            move.accept(1);
-            confirm = "";
-            rebuildWidgets();
-        });
+    private void move(int direction) {
+        preset += direction;
+        confirm = "";
+        rebuildWidgets();
     }
 
     /** Memilih preset berdasarkan namanya setelah daftar berubah. */
@@ -85,31 +72,33 @@ public final class PresetScreen extends VmScreen {
     @Override
     protected void init() {
         presets = Library.presets().list();
-        models = Library.presets().models();
-        int left = width / 2 - 204, right = width / 2 + 4;
+        if (preset < 0) select(Settings.preset);
+        int x = width / 2 - 100;
 
-        label("Preset", left, 0, 200);
-        picker(presets.isEmpty() ? "(belum ada)" : selected(), left, 1, d -> preset += d);
-        EditBox box = new EditBox(font, left, top() + 2 * 22, 200, 20, Component.literal("Nama"));
-        box.setMaxLength(32);
-        box.setHint(Component.literal("nama baru"));
-        box.setValue(name);
-        box.setResponder(value -> name = value);
-        addRenderableWidget(box);
-        add(confirm.equals("save") ? "Yakin timpa?" : "Simpan", left, 3, 66, () -> {
+        add(presets.isEmpty() ? "(belum ada preset)" : selected(), x + 22, 0, 156, () -> {}).active = false;
+        add("<", x, 0, 20, () -> move(-1));
+        add(">", x + 180, 0, 20, () -> move(1));
+        add("Muat", x, 1, 99, () -> run(() -> {
+            if (selected().isEmpty()) return "Belum ada preset";
+            Library.load(selected());
+            return "Dimuat: " + selected();
+        }));
+        add(confirm.equals("save") ? "Yakin timpa?" : "Simpan", x + 101, 1, 99, () -> {
             if (selected().isEmpty()) run(this::saveNew);
             else twice("save", () -> {
                 Library.save(selected());
                 return "Disimpan ke " + selected();
             });
         });
-        add("Simpan sebagai baru", left + 68, 3, 132, () -> run(this::saveNew));
-        add("Muat", left, 4, 99, () -> run(() -> {
-            if (selected().isEmpty()) return "Belum ada preset";
-            Library.load(selected());
-            return "Dimuat: " + selected();
-        }));
-        add("Duplikat", left + 101, 4, 99, () -> run(() -> {
+
+        EditBox box = new EditBox(font, x, top() + 2 * 22 + 6, 200, 20, Component.literal("Nama"));
+        box.setMaxLength(32);
+        box.setHint(Component.literal("nama baru"));
+        box.setValue(name);
+        box.setResponder(value -> name = value);
+        addRenderableWidget(box);
+        add("Simpan sebagai baru", x, 4, 200, () -> run(this::saveNew));
+        add("Duplikat", x, 5, 99, () -> run(() -> {
             if (selected().isEmpty()) return "Belum ada preset";
             var store = Library.presets();
             String copy = store.free(name.isBlank() ? selected() : name);
@@ -117,41 +106,23 @@ public final class PresetScreen extends VmScreen {
             select(copy);
             return "Disalin ke " + copy;
         }));
-        add(confirm.equals("delete") ? "Yakin hapus?" : "Hapus preset", left, 5, 200, () -> {
+        add(confirm.equals("delete") ? "Yakin hapus?" : "Hapus", x + 101, 5, 99, () -> {
             if (selected().isEmpty()) return;
             twice("delete", () -> {
                 String gone = selected();
                 Library.presets().delete(gone);
+                if (gone.equals(Settings.preset)) Workspace.forget();
                 preset = 0;
                 return "Dihapus: " + gone;
             });
         });
-        add("Buka folder preset", left, 6, 200, () -> run(() -> {
+        add("Buka folder preset", x, 6, 200, () -> run(() -> {
             Folders.open(Library.presets().presetFolder());
             return "Folder preset dibuka";
         }));
 
-        label("Model Blockbench", right, 0, 200);
-        picker(models.isEmpty() ? "(folder kosong)" : file(), right, 1, d -> model += d);
-        add("Pakai model ini", right, 2, 200, () -> run(() -> {
-            if (file().isEmpty()) return "Taruh file .bbmodel di folder model";
-            Library.use(file());
-            return "Dipakai: " + file() + " (mode Furry)";
-        }));
-        add("Ekspor model sekarang", right, 3, 200, () -> run(() -> "Diekspor: " + Library.export(name)));
-        add("Edit moncong di Blockbench", right, 4, 200, () -> run(() -> {
-            MuzzleModel.ensureFile();
-            Folders.open(MuzzleModel.file());
-            return "Simpan di Blockbench, model di game ikut berubah";
-        }));
-        add("Buka folder model", right, 5, 200, () -> run(() -> {
-            Folders.open(Library.presets().modelFolder());
-            return "Folder model dibuka";
-        }));
-        add("Muat ulang daftar", right, 6, 200, () -> run(() -> MuzzleModel.load()));
-
-        label(note.isEmpty() ? MuzzleModel.status : note, left, 8, 408);
-        add("Kembali", width / 2 - 75, 9, 150, this::onClose);
+        if (!note.isEmpty()) add(note, x - 50, 7, 300, () -> {}).active = false;
+        add("Kembali", x + 25, 8, 150, this::onClose);
     }
 
     private String saveNew() throws Exception {
@@ -163,11 +134,13 @@ public final class PresetScreen extends VmScreen {
     }
 
     @Override
-    protected void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {}
+    protected void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        Workspace.header(graphics, font, width);
+    }
 
     @Override
     public void onClose() {
-        Compat.open(new SettingsScreen());
+        Compat.open(parent);
     }
 
     @Override

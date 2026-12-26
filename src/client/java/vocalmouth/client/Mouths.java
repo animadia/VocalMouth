@@ -113,6 +113,24 @@ public final class Mouths {
         }
     }
 
+    /** Gambar bawaan kembali untuk set ini; kata khusus dan gambarnya tetap. File lama jadi .bak. */
+    static boolean defaults() {
+        Path file = VocalMouth.configDir.resolve("vocalmouth.json");
+        try {
+            if (Files.exists(file)) {
+                Files.copy(file, file.resolveSibling("vocalmouth.json.bak"), StandardCopyOption.REPLACE_EXISTING);
+                JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                root.remove("cfg");
+                Files.writeString(file, root.toString());
+            }
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+        OWN.keySet().retainAll(WORDS);
+        offsetX = offsetY = 0;
+        return save();
+    }
+
     /** shapes = gambar buatan pemain itu; yang tidak ada memakai bawaan. */
     public static int[] pixels(Speech.Frame frame, Map<String, int[]> shapes) {
         String key = frame.special() != null ? frame.special() : frame.viseme().name();
