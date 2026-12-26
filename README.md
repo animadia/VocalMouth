@@ -17,7 +17,7 @@ A Minecraft Java mod that moves your character's mouth when you chat or talk, so
 
 ## Blockbench
 
-In the **K** menu open **Simpan & Blockbench**. Edit the current muzzle directly, or drop your own `.bbmodel` into `config/vocalmouth/model/`.
+In Furry mode, press **K** and open **Blockbench**. Edit the current muzzle directly, or drop your own `.bbmodel` into `config/vocalmouth/model/`.
 Cubes must be inside folders named `grup1` (upper) and `grup2` (lower). Cube rotation works; folder rotation and meshes are ignored.
 
 ## Requirements

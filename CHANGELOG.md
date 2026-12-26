@@ -1,5 +1,12 @@
 # Catatan update
 
+## 0.9.0
+
+- Menu K hanya menampilkan pengaturan mode yang sedang dipakai (Mulut atau Furry).
+- **Save** dan **Blockbench** sekarang dua halaman terpisah. Tombol Blockbench hanya muncul di mode Furry.
+- Di atas semua layar tampil nama preset yang dipakai, dan di pojok kiri tanda "Tersimpan" atau "Belum disimpan".
+- Tombol **Default** mengembalikan mode yang sedang dipakai ke bawaan (klik dua kali). Kata khusus tetap ada, dan file lama disimpan sebagai `.bak`.
+
 ## 0.8.0
 
 - Layar baru **Simpan & Blockbench** di menu K: Simpan, Simpan sebagai baru, Duplikat, Muat, dan Hapus preset. Preset disimpan di `config/vocalmouth/preset/<nama>/`.

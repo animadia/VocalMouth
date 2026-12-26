@@ -33,6 +33,7 @@ final class Library {
             Files.writeString(model, Muzzle.save(MuzzleModel.cubes));
         }
         Settings.savePreset(folder.resolve(Presets.LOOK));
+        Workspace.mark(folder.getFileName().toString());
     }
 
     static void load(String name) throws IOException {
@@ -45,6 +46,7 @@ final class Library {
         Presets.restore(model, MuzzleModel.file());
         Mouths.load();
         MuzzleModel.load();
+        Workspace.mark(folder.getFileName().toString());
     }
 
     /** Memakai file dari folder model sebagai moncong. */

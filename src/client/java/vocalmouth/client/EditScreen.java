@@ -28,7 +28,6 @@ public final class EditScreen extends VmScreen {
     private int lastColumn, lastRow;
     private float turn;
     private boolean confirmFill;
-    private String note = "";
 
     public EditScreen() {
         super(Component.literal(Settings.furry ? "Edit: Furry" : "Edit: Mulut"));
@@ -40,7 +39,7 @@ public final class EditScreen extends VmScreen {
 
     private int right() { return width / 2 + 82; }
 
-    private int top() { return Math.max(4, height / 2 - 126); }
+    private int top() { return Math.max(14, height / 2 - 126); }
 
     private int gridY() { return top() + 46; }
 
@@ -176,7 +175,7 @@ public final class EditScreen extends VmScreen {
         }
         button(() -> "Pilih warna / pipet skin", mid, y + 176, 140,
                 () -> Compat.open(new ColorScreen(this, color, picked -> color = picked)));
-        button(() -> "Simpan " + note, mid, y + 210, 140, () -> note = saveAll() ? "(tersimpan)" : "(gagal)");
+        button(() -> "Save", mid, y + 210, 140, () -> Compat.open(new PresetScreen(new EditScreen())));
         button(() -> "Kembali", mid, y + 232, 140, this::onClose);
 
         if (furry) furryColumn(right(), y);
@@ -343,6 +342,7 @@ public final class EditScreen extends VmScreen {
 
     @Override
     protected void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        Workspace.header(graphics, font, width);
         int[] px = pixels();
         int size = cell();
         for (int i = 0; i < px.length; i++) {
