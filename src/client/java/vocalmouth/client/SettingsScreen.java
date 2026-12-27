@@ -16,6 +16,7 @@ public final class SettingsScreen extends VmScreen {
     }
 
     private boolean confirmDefault;
+    private Button mic;
 
     @Override
     protected void init() {
@@ -33,7 +34,11 @@ public final class SettingsScreen extends VmScreen {
         slider(Settings.sensitivity, 1, 10, 1, v -> "Sensitivitas: " + v, v -> Settings.sensitivity = v);
         slider(Settings.speed, 140, 500, 20, v -> "Suku kata: " + v + " ms", v -> Settings.speed = v);
         toggle(() -> "Bagikan ke pemain: " + onOff(Settings.share) + Sync.status(), () -> Settings.share = !Settings.share);
-        toggle(this::micStatus, () -> {});
+        mic = add(micStatus(), left(), 150, () -> {
+            Settings.vowels = !Settings.vowels;
+            Settings.save();
+        });
+        row++;
 
         // kolom kanan: hanya fitur mode yang sedang dipakai
         column = 1;
@@ -100,6 +105,8 @@ public final class SettingsScreen extends VmScreen {
     @Override
     protected void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         Workspace.header(graphics, font, width);
+        // diperbarui terus supaya vokal yang terdengar bisa dicek sambil bicara
+        mic.setMessage(Component.literal(micStatus()));
         var self = minecraft.player;
         if (self == null) return;
         // preview kepala: kepala mengikuti kursor
@@ -114,8 +121,12 @@ public final class SettingsScreen extends VmScreen {
     }
 
     private String micStatus() {
-        if (Talking.lastHeard == 0) return "Mic: belum ada suara";
-        return "Mic terakhir: " + Math.round(Talking.lastLevel * 100) + "%";
+        String mode = "Vokal suara: " + onOff(Settings.vowels);
+        var self = minecraft.player;
+        if (Talking.lastHeard == 0 || self == null) return mode;
+        var shape = Talking.voiceShape(self.getUUID());
+        String heard = shape == null ? "-" : shape == vocalmouth.core.Viseme.LAIN ? "..." : shape.name();
+        return mode + " [" + heard + " " + Math.round(Talking.lastLevel * 100) + "%]";
     }
 
     private int top() {

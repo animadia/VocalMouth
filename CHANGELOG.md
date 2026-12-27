@@ -1,5 +1,12 @@
 # Catatan update
 
+## 0.10.0
+
+- Voice Chat sekarang mengikuti vokal yang diucapkan (a, i, u, e, o), bukan hanya keras-pelan suara. Bunyi desis atau tanpa nada memakai bentuk "lain".
+- Gerak mulut dari suara lebih cepat: moncong merespons dua kali lebih cepat, dan mulut menutup lebih cepat setelah suara berhenti.
+- Tombol **Vokal suara** di menu K menyalakan atau mematikan fitur ini, sambil menampilkan vokal yang sedang terdengar.
+- Konsonan m, p, dan ng belum dikenali dari suara (dari chat tetap dikenali).
+
 ## 0.9.0
 
 - Menu K hanya menampilkan pengaturan mode yang sedang dipakai (Mulut atau Furry).
