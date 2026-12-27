@@ -89,11 +89,21 @@ public final class MouthLayer extends RenderLayer<AvatarRenderState, PlayerModel
             List<Muzzle.Quad> quads) {
         var frame = Talking.current(id);
         float voice = Talking.voiceLevel(id);
-        Viseme shape = voice >= 0 ? Viseme.A : frame != null ? frame.viseme() : Viseme.DIAM;
-        float target = voice >= 0 ? voice : id.equals(Talking.previewPlayer) ? Talking.previewOpen : shape.open;
+        Viseme heard = voice >= 0 && Settings.vowels ? Talking.voiceShape(id) : null;
+        Viseme shape = voice >= 0 ? heard != null ? heard : Viseme.A : frame != null ? frame.viseme() : Viseme.DIAM;
+        // bukaan mengikuti volume, lalu disesuaikan dengan vokalnya (A paling lebar, U paling sempit)
+        float spoken = heard == null ? voice : voice * switch (heard) {
+            case A -> 1f;
+            case O -> .85f;
+            case E -> .7f;
+            case I -> .55f;
+            case U -> .5f;
+            default -> .3f;
+        };
+        float target = voice >= 0 ? spoken : id.equals(Talking.previewPlayer) ? Talking.previewOpen : shape.open;
         long now = System.currentTimeMillis();
         Motion motion = motions.computeIfAbsent(id, key -> new Motion());
-        motion.open += (target - motion.open) * (float) (1 - Math.exp(-(now - motion.last) / 50.0));
+        motion.open += (target - motion.open) * (float) (1 - Math.exp(-(now - motion.last) / (voice >= 0 ? 25.0 : 50.0)));
         motion.last = now;
         MuzzlePose pose = MuzzlePose.of(shape, motion.open, look.upper, look.lower,
                 new MuzzlePose.Scales(look.ie, look.uo, look.m, look.ng));

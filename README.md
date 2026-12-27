@@ -8,7 +8,7 @@ A Minecraft Java mod that moves your character's mouth when you chat or talk, so
 
 ## Features
 
-- Lip sync from chat (syllable shapes tuned for Indonesian) and from [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) (by loudness)
+- Lip sync from chat (syllable shapes tuned for Indonesian) and from [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) (vowel shapes a, i, u, e, o)
 - Pixel mouth or 3D furry muzzle
 - In-game editor with color picker, skin eyedropper and special words
 - Save, duplicate and load presets

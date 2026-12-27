@@ -6,10 +6,15 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import vocalmouth.core.Speech;
 import vocalmouth.core.Viseme;
+import vocalmouth.core.VowelDetector;
 
 /** Siapa yang sedang "bicara" dan bentuk mulutnya saat ini. */
 public final class Talking {
-    private record Sound(float level, long time) {}
+    private record Sound(float level, Viseme shape, long time) {}
+
+    private static final Map<UUID, VowelDetector> DETECTORS = new ConcurrentHashMap<>();
+    /** Lama mulut ditahan setelah potongan suara terakhir; potongan datang tiap 20 ms. */
+    private static final int HOLD = 100;
 
     private static final Map<UUID, Sound> SOUNDS = new ConcurrentHashMap<>();
     /** Volume mikrofon terakhir milik sendiri (0..1), ditampilkan di menu. */
@@ -27,7 +32,20 @@ public final class Talking {
         double sum = 0;
         for (short s : audio) sum += (double) s * s;
         float level = (float) Math.min(1, Math.sqrt(sum / audio.length) / 32768 * Settings.sensitivity * 2);
-        SOUNDS.put(player, new Sound(level, System.currentTimeMillis()));
+        long now = System.currentTimeMillis();
+        Sound before = SOUNDS.get(player);
+        // setelah jeda bicara, pengenal mulai dari awal
+        if (before == null || now - before.time() > 300) DETECTORS.remove(player);
+        Viseme shape;
+        if (Settings.vowels) {
+            VowelDetector detector = DETECTORS.computeIfAbsent(player, key -> new VowelDetector());
+            synchronized (detector) {
+                shape = detector.feed(audio);
+            }
+        } else {
+            shape = level < .25f ? Viseme.LAIN : level < .55f ? Viseme.E : Viseme.A;
+        }
+        SOUNDS.put(player, new Sound(level, shape, now));
         var self = net.minecraft.client.Minecraft.getInstance().player;
         if (self != null && self.getUUID().equals(player)) {
             lastLevel = level;
@@ -35,12 +53,22 @@ public final class Talking {
         }
     }
 
+    private static Sound sound(UUID player) {
+        Sound sound = SOUNDS.get(player);
+        boolean active = Settings.voice && sound != null && System.currentTimeMillis() - sound.time() < HOLD && sound.level() > .08f;
+        return active ? sound : null;
+    }
+
     /** Volume suara yang sedang terdengar dari pemain ini, atau -1 kalau tidak bersuara. */
     public static float voiceLevel(UUID player) {
-        if (player.equals(previewPlayer)) return -1;
-        Sound sound = SOUNDS.get(player);
-        boolean active = Settings.voice && sound != null && System.currentTimeMillis() - sound.time() < 150 && sound.level() > .08f;
-        return active ? sound.level() : -1;
+        Sound sound = player.equals(previewPlayer) ? null : sound(player);
+        return sound == null ? -1 : sound.level();
+    }
+
+    /** Bentuk mulut dari suara, atau null kalau tidak bersuara. */
+    public static Viseme voiceShape(UUID player) {
+        Sound sound = sound(player);
+        return sound == null ? null : sound.shape();
     }
 
     /** Dipakai layar edit: paksa bentuk tertentu pada diri sendiri. null = tidak dipaksa. */
@@ -63,11 +91,8 @@ public final class Talking {
     /** null kalau pemain sedang diam, sehingga wajah skin asli terlihat. */
     public static Speech.Frame current(UUID player) {
         if (player.equals(previewPlayer)) return previewFrame;
-        Sound sound = SOUNDS.get(player);
-        if (Settings.voice && sound != null && System.currentTimeMillis() - sound.time() < 150 && sound.level() > .08f) {
-            Viseme shape = sound.level() < .25f ? Viseme.LAIN : sound.level() < .55f ? Viseme.E : Viseme.A;
-            return new Speech.Frame(shape, null, 1f);
-        }
+        Viseme voice = voiceShape(player);
+        if (voice != null) return new Speech.Frame(voice, null, 1f);
         Line line = LINES.get(player);
         if (line == null) return null;
         float t = (System.currentTimeMillis() - line.start()) / Settings.speed;

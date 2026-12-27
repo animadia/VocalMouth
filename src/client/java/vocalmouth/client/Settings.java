@@ -9,6 +9,7 @@ import java.util.Properties;
 
 /** Pengaturan dari menu, disimpan di config/vocalmouth.properties. */
 public final class Settings {
+    public static boolean vowels = true;   // bentuk mulut mengikuti vokal suara
     public static boolean chat = true, voice = true, front = true, furry = false;
     public static int upper = 8, lower = 30;      // batas buka moncong (derajat)
     public static int z1 = 0, z2 = 0;            // maju/mundur, langkah seperempat pixel
@@ -49,6 +50,7 @@ public final class Settings {
     private static void parse(Properties p) {
         chat = Boolean.parseBoolean(p.getProperty("chat", "true"));
         voice = Boolean.parseBoolean(p.getProperty("voice", "true"));
+        vowels = Boolean.parseBoolean(p.getProperty("vowels", "true"));
         front = Boolean.parseBoolean(p.getProperty("front", "true"));
         furry = Boolean.parseBoolean(p.getProperty("furry", "false"));
         upper = number(p, "upper", 8, 0, 12);
@@ -143,6 +145,7 @@ public final class Settings {
         Properties p = new Properties();
         p.setProperty("chat", "" + chat);
         p.setProperty("voice", "" + voice);
+        p.setProperty("vowels", "" + vowels);
         p.setProperty("front", "" + front);
         p.setProperty("furry", "" + furry);
         p.setProperty("upper", "" + upper);
