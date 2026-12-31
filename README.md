@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/readme-banner.svg" alt="VocalMouth — Let your character speak" width="100%">
+  <img src="src/main/resources/assets/vocalmouth/icon.png" alt="VocalMouth mod icon" width="144">
 </p>
 
 <p align="center">
