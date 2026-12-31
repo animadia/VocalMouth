@@ -80,5 +80,5 @@ VocalMouth is released under [CC0 1.0](LICENSE).
 ---
 
 <p align="center">
-  <sub>VocalMouth · A project by <a href="https://www.youtube.com/@Augies1808">Augies1808</a></sub>
+  <sub>Made with <strong>Claude Sonnet 5.6</strong>, from prompts written by <a href="https://www.youtube.com/@Augies1808">Augies1808</a>.</sub>
 </p>
