@@ -51,7 +51,7 @@ final class BlockbenchScreen extends VmScreen {
 
         add(T.t("bb.edit"), x, 0, 200, () -> run(() -> {
             MuzzleModel.ensureFile();
-            Folders.open(MuzzleModel.file());
+            Compat.openPath(MuzzleModel.file());
             return T.t("bb.saved_hint");
         }));
 
@@ -70,7 +70,7 @@ final class BlockbenchScreen extends VmScreen {
             return T.t("bb.using", file());
         }));
         add(T.t("bb.folder"), x, 3, 99, () -> run(() -> {
-            Folders.open(Library.presets().modelFolder());
+            Compat.openPath(Library.presets().modelFolder());
             return T.t("bb.folder.opened");
         }));
         add(T.t("bb.reload"), x + 101, 3, 99, () -> run(() -> T.t(MuzzleModel.load())));

@@ -13,17 +13,11 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
-def openCompat = minecraft_version.startsWith('26.1') ? 'open-261' : 'open-262'
-def guiCompat = minecraft_version.startsWith('26.4') ? 'gui-264' : 'gui-261'
-def folderCompat = minecraft_version.startsWith('26.1') || minecraft_version.startsWith('26.2') ? 'folder-261' : 'folder-263'
 
 // kode bersama dipakai langsung dari folder utama, kecuali bagian khusus Fabric
 sourceSets.main.java {
     srcDir '../src/main/java'
     srcDir '../src/client/java'
-    srcDir "../src/compat/${openCompat}"
-    srcDir "../src/compat/${guiCompat}"
-    srcDir "../src/compat/${folderCompat}"
     exclude 'vocalmouth/fabric/**'
 }
 sourceSets.main.resources {
@@ -62,4 +56,14 @@ processResources {
     inputs.properties values
     from '../src/main/resources/assets/vocalmouth/icon.png'
     filesMatching('META-INF/neoforge.mods.toml') { expand values }
+}
+
+// dipakai tools/Check.java untuk memeriksa jar di tiap versi Minecraft
+def checkClasspath = sourceSets.main.compileClasspath
+tasks.register('writeClasspath') {
+    def jars = checkClasspath
+    def out = layout.buildDirectory.file('classpath.txt')
+    inputs.files(jars)
+    outputs.upToDateWhen { false }
+    doLast { out.get().asFile.text = jars.files.join('\n') }
 }

@@ -117,7 +117,7 @@ final class PresetScreen extends VmScreen {
             });
         });
         add(T.t("folder.preset"), x, 6, 200, () -> run(() -> {
-            Folders.open(Library.presets().presetFolder());
+            Compat.openPath(Library.presets().presetFolder());
             return T.t("folder.preset.opened");
         }));
 

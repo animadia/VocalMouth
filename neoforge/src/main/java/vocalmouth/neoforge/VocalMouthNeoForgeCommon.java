@@ -13,6 +13,7 @@ import vocalmouth.net.Relay;
 @Mod("vocalmouth")
 public final class VocalMouthNeoForgeCommon {
     public VocalMouthNeoForgeCommon(IEventBus modBus) {
+        com.mojang.logging.LogUtils.getLogger().info("VocalMouth aktif (NeoForge)");
         modBus.addListener(RegisterPayloadHandlersEvent.class, event -> event.registrar("1").optional().playBidirectional(
                 ProfilePayload.TYPE, ProfilePayload.CODEC,
                 (payload, context) -> {

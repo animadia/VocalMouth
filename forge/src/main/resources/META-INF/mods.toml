@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion="[${forge},)"
+loaderVersion="[64,)"
 license="CC0-1.0"
 
 [[mods]]
@@ -16,13 +16,13 @@ description="Mulut bergerak mengikuti chat dan suara."
 [[dependencies.vocalmouth]]
 modId="forge"
 mandatory=true
-versionRange="[${forge},)"
+versionRange="[64,)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.vocalmouth]]
 modId="minecraft"
 mandatory=true
-versionRange="[${minecraft}]"
+versionRange="[26.1,27)"
 ordering="NONE"
 side="BOTH"

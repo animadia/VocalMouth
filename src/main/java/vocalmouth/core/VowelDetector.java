@@ -35,9 +35,7 @@ public final class VowelDetector {
     private final double[] tail = new double[TAPS];
     private final double[] window = new double[WINDOW];
     private int phase;
-    private Viseme shown = Viseme.LAIN;
-    /** Empat tebakan terakhir, yang terbaru di depan. */
-    private final Viseme[] recent = new Viseme[4];
+    private Viseme shown = Viseme.LAIN, pending = Viseme.LAIN;
 
     /** Proses satu potongan audio (biasanya 20 ms) dan kembalikan bentuk mulut saat ini. */
     public Viseme feed(short[] audio) {
@@ -51,22 +49,11 @@ public final class VowelDetector {
             System.arraycopy(window, 1, window, 0, WINDOW - 1);
             window[WINDOW - 1] = out;
         }
-        System.arraycopy(recent, 0, recent, 1, recent.length - 1);
-        recent[0] = classify(window);
-        shown = settle(recent[0]);
+        Viseme now = classify(window);
+        // berganti setelah dua potongan sepakat, supaya mulut tidak berkedip-kedip
+        if (now == pending) shown = now;
+        pending = now;
         return shown;
-    }
-
-    /**
-     * Supaya mulut tidak berkedip: pindah vokal perlu 3 dari 4 potongan terakhir, dan jeda tanpa nada
-     * (konsonan pendek) baru terlihat setelah 4 berturut-turut. Vokal pertama cukup 2 potongan.
-     */
-    private Viseme settle(Viseme now) {
-        if (now == shown) return shown;
-        if (shown == Viseme.LAIN && now == recent[1]) return now;
-        int same = 0;
-        for (Viseme v : recent) if (v == now) same++;
-        return same >= (now == Viseme.LAIN ? 4 : 3) ? now : shown;
     }
 
     private static Viseme classify(double[] x) {

@@ -1,5 +1,8 @@
 package vocalmouth.client;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -11,18 +14,39 @@ import net.minecraft.world.entity.LivingEntity;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** Dasar layar VocalMouth untuk Minecraft 26.4. */
+/** Dasar layar VocalMouth. Cara menggambar layar berbeda antara 26.1-26.3 dan 26.4. */
 abstract class VmScreen extends Screen {
+    // hanya ada di 26.4 ke atas
+    private static final MethodHandle NEW_SUPER = Compat.superMethod(MethodHandles.lookup(), Screen.class,
+            "extractRenderState", MethodType.methodType(void.class, GuiGraphicsExtractor.class));
+
     protected VmScreen(Component title) {
         super(title);
     }
 
     protected abstract void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY);
 
+    // dipanggil oleh 26.1-26.3
     @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        draw(graphics, mouseX, mouseY);
+    }
+
+    // dipanggil oleh 26.4 ke atas
     public void extractRenderState(GuiGraphicsExtractor graphics) {
-        super.extractRenderState(graphics);
-        draw(graphics, graphics.mouseX(), graphics.mouseY());
+        try {
+            NEW_SUPER.invoke(this, graphics);
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable e) {
+            throw new IllegalStateException(e);
+        }
+        draw(graphics, mouse(graphics, "mouseX"), mouse(graphics, "mouseY"));
+    }
+
+    private static int mouse(GuiGraphicsExtractor graphics, String name) {
+        return (int) Compat.call(Compat.find(GuiGraphicsExtractor.class, name), graphics);
     }
 
     // sama dengan preview inventory bawaan, tetapi arah pandangnya bisa ditentukan sendiri

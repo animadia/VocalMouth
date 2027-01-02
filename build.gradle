@@ -27,16 +27,6 @@ loom {
 	}
 }
 
-// bagian yang berbeda antar versi Minecraft
-def openCompat = project.minecraft_version.startsWith('26.1') ? 'open-261' : 'open-262'
-def guiCompat = project.minecraft_version.startsWith('26.4') ? 'gui-264' : 'gui-261'
-def folderCompat = project.minecraft_version.startsWith('26.1') || project.minecraft_version.startsWith('26.2') ? 'folder-261' : 'folder-263'
-sourceSets.client.java {
-	srcDir "src/compat/${openCompat}"
-	srcDir "src/compat/${guiCompat}"
-	srcDir "src/compat/${folderCompat}"
-}
-
 dependencies {
 	// API Simple Voice Chat, hanya untuk compile (mod voicechat tetap opsional)
 	compileOnly "de.maxhenkel.voicechat:voicechat-api:2.6.0"
@@ -102,4 +92,41 @@ publishing {
 		// The repositories here will be used for publishing your artifact, not for
 		// retrieving dependencies.
 	}
+}
+
+// dipakai tools/Check.java untuk memeriksa jar di tiap versi Minecraft
+def checkClasspath = sourceSets.client.compileClasspath
+tasks.register('writeClasspath') {
+    def jars = checkClasspath
+    def out = layout.buildDirectory.file('classpath.txt')
+    inputs.files(jars)
+    outputs.upToDateWhen { false }
+    doLast { out.get().asFile.text = jars.files.join('\n') }
+}
+
+// tes di game sungguhan memakai jar gabungan: ./gradlew testUniversal -PuniversalJar=... (lihat build.yml)
+if (project.hasProperty('universalJar')) {
+    fabricApi {
+        configureTests {
+            createSourceSet = true
+            modId = 'vocalmouth-test'
+            enableGameTests = false
+            enableClientGameTests = true
+            eula = true
+        }
+    }
+    dependencies {
+        productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    }
+    def testJar = tasks.register('testJar', Jar) {
+        from sourceSets.gametest.output
+        archiveClassifier = 'gametest'
+        destinationDirectory = layout.buildDirectory.dir('test-mod')
+    }
+    tasks.register('testUniversal', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+        mods.setFrom(configurations.productionRuntimeMods, file(project.property('universalJar')), testJar)
+        jvmArgs.add('-Dfabric.client.gametest')
+        jvmArgs.add('-Dfabric.client.gametest.disableNetworkSynchronizer=true')
+        useXVFB = true
+    }
 }

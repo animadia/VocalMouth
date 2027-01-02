@@ -1,6 +1,5 @@
 package vocalmouth.client;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -31,7 +30,7 @@ public final class VocalMouth {
     }
 
     public static KeyMapping menuKey(KeyMapping.Category category) {
-        return new KeyMapping("key.vocalmouth.menu", InputConstants.KEY_K, category);
+        return new KeyMapping("key.vocalmouth.menu", Compat.key("KEY_K"), category);
     }
 
     public static void tick(KeyMapping menu) {

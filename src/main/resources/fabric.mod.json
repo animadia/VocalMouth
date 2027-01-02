@@ -17,7 +17,7 @@
   "suggests": { "voicechat": "*" },
   "depends": {
     "fabricloader": ">=0.20.1",
-    "minecraft": "~${minecraft}",
+    "minecraft": ">=26.1 <27",
     "java": ">=25",
     "fabric-api": "*"
   }

@@ -10,6 +10,7 @@ import vocalmouth.net.Relay;
 public final class VocalMouthCommon implements ModInitializer {
     @Override
     public void onInitialize() {
+        com.mojang.logging.LogUtils.getLogger().info("VocalMouth aktif (Fabric)");
         PayloadTypeRegistry.serverboundPlay().register(ProfilePayload.TYPE, ProfilePayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(ProfilePayload.TYPE, ProfilePayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ProfilePayload.TYPE, (payload, context) ->

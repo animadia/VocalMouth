@@ -24,6 +24,7 @@ public final class VocalMouthForge {
             .build();
 
     public VocalMouthForge() {
+        com.mojang.logging.LogUtils.getLogger().info("VocalMouth aktif (Forge)");
         if (FMLEnvironment.dist == Dist.CLIENT) VocalMouthForgeClient.init();
     }
 

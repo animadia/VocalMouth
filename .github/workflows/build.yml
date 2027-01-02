@@ -1,9 +1,38 @@
 name: build
 on: [push, workflow_dispatch]
 
+# Satu jar untuk semua loader dan semua 26.x: dikompilasi terhadap 26.1.2, digabung,
+# lalu jar yang sama diperiksa dan dijalankan di tiap versi.
 jobs:
-  build:
+  jar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: gradle/actions/wrapper-validation@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - run: chmod +x ./gradlew
+      - run: ./gradlew build
+      - run: ./gradlew -p neoforge build
+      - run: ./gradlew -p forge build
+      - name: gabungkan
+        run: |
+          version=$(grep '^version=' gradle.properties | cut -d= -f2)
+          one() { find "$1" -name '*.jar' ! -name '*-sources.jar'; }
+          mkdir out
+          python3 tools/merge.py "out/VocalMouth-26.x-$version.jar" "$(one build/libs)" "$(one neoforge/build/libs)" "$(one forge/build/libs)"
+          unzip -Z1 out/*.jar | grep -v '/$'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jar
+          path: out/*.jar
+          if-no-files-found: error
+
+  check:
     name: ${{ matrix.loader }} ${{ matrix.mc }}
+    needs: jar
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -17,51 +46,74 @@ jobs:
           - {mc: '26.4.1', fabric_api: '0.170.0+26.4.1', neo: '26.4.1.5-beta', forge: '68.0.2'}
     steps:
       - uses: actions/checkout@v6
-      - uses: gradle/actions/wrapper-validation@v6
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'microsoft'
       - run: chmod +x ./gradlew
-      - name: build fabric
-        if: matrix.loader == 'fabric'
-        run: ./gradlew build -Pminecraft_version=${{ matrix.mc }} -Pfabric_api_version=${{ matrix.fabric_api }}
-      - name: build neoforge
-        if: matrix.loader == 'neoforge'
-        run: ./gradlew -p neoforge build -Pminecraft_version=${{ matrix.mc }} -Pneo_version=${{ matrix.neo }}
-      - name: build forge
-        if: matrix.loader == 'forge'
-        run: ./gradlew -p forge build -Pminecraft_version=${{ matrix.mc }} -Pforge_version=${{ matrix.forge }}
-      - name: dedicated server smoke test
+      - uses: actions/download-artifact@v8
+        with:
+          name: jar
+          path: out
+      - name: cocokkan semua class dan method
+        run: |
+          classpath() { # versi-mc fabric-api neo forge hasil
+            case "${{ matrix.loader }}" in
+              fabric) ./gradlew -q writeClasspath -Pminecraft_version=$1 -Pfabric_api_version=$2; cp build/classpath.txt $5 ;;
+              neoforge) ./gradlew -q -p neoforge writeClasspath -Pminecraft_version=$1 -Pneo_version=$3; cp neoforge/build/classpath.txt $5 ;;
+              forge) ./gradlew -q -p forge writeClasspath -Pminecraft_version=$1 -Pforge_version=$4; cp forge/build/classpath.txt $5 ;;
+            esac
+          }
+          classpath 26.1.2 '0.155.5+26.1.2' 26.1.2.130 64.1.8 base.txt
+          classpath '${{ matrix.mc }}' '${{ matrix.fabric_api }}' '${{ matrix.neo }}' '${{ matrix.forge }}' target.txt
+          java tools/Check.java out/*.jar ${{ matrix.loader }} base.txt target.txt
+      - name: server asli dengan jar gabungan
         run: |
           case "${{ matrix.loader }}" in
-            fabric) args="runServer -Pminecraft_version=${{ matrix.mc }} -Pfabric_api_version=${{ matrix.fabric_api }}" ;;
-            neoforge) args="-p neoforge runServer -Pminecraft_version=${{ matrix.mc }} -Pneo_version=${{ matrix.neo }}" ;;
-            forge) args="-p forge runServer -Pminecraft_version=${{ matrix.mc }} -Pforge_version=${{ matrix.forge }}" ;;
+            fabric) version='${{ matrix.fabric_api }}' ;;
+            neoforge) version='${{ matrix.neo }}' ;;
+            forge) version='${{ matrix.forge }}' ;;
           esac
-          timeout 420 ./gradlew $args > server.log 2>&1 || true
-          grep -E -i 'vocalmouth|eula|exception|error|BUILD' server.log | head -60
-          tail -30 server.log
-          grep -q -E -i 'agree to the eula|Done \(' server.log
-          ! grep -q -E 'NoClassDefFoundError|ClassNotFoundException: net\.minecraft\.client|invalid dist|Mod loading has failed|Failed to create mod instance|Could not execute entrypoint' server.log
-      - name: collect jar
-        run: |
-          mkdir out
-          find build/libs neoforge/build/libs forge/build/libs -name '*.jar' ! -name '*-sources.jar' -exec cp {} out/ \; 2>/dev/null || true
-          ls -l out
-          for j in out/*.jar; do
-            echo "ISI $j"
-            unzip -Z1 "$j" | grep -v '/$' | grep -E 'vocalmouth|json|toml|mcmeta|png' | sed 's/^/ISI   /'
-            for f in fabric.mod.json META-INF/mods.toml META-INF/neoforge.mods.toml; do unzip -p "$j" $f 2>/dev/null | sed 's/^/ISI   | /' || true; done
-          done
-      - uses: actions/upload-artifact@v7
+          bash tools/server.sh ${{ matrix.loader }} ${{ matrix.mc }} "$version" out/*.jar
+
+  client:
+    name: game ${{ matrix.mc }}
+    needs: jar
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {mc: '26.1.2', fabric_api: '0.155.5+26.1.2'}
+          - {mc: '26.2', fabric_api: '0.161.2+26.2'}
+          - {mc: '26.3', fabric_api: '0.170.0+26.3'}
+          - {mc: '26.4.1', fabric_api: '0.170.0+26.4.1'}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
-          name: ${{ matrix.loader }}-${{ matrix.mc }}
-          path: out/*.jar
-          if-no-files-found: error
+          java-version: '25'
+          distribution: 'microsoft'
+      - run: chmod +x ./gradlew
+      - uses: actions/download-artifact@v8
+        with:
+          name: jar
+          path: out
+      - run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers
+      - name: buka menu di game
+        timeout-minutes: 20
+        run: >
+          ./gradlew testUniversal -PuniversalJar="$(ls "$PWD"/out/*.jar)"
+          -Pminecraft_version=${{ matrix.mc }} -Pfabric_api_version=${{ matrix.fabric_api }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gambar-${{ matrix.mc }}
+          path: '**/screenshots/*.png'
+          if-no-files-found: warn
 
   release:
-    needs: build
+    needs: [check, client]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
@@ -70,8 +122,8 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v8
         with:
-          path: jars
-          merge-multiple: true
+          name: jar
+          path: out
       - name: publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -82,4 +134,4 @@ jobs:
             exit 0
           fi
           awk -v v="## $version" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
-          gh release create "v$version" jars/*.jar --target "$GITHUB_SHA" --title "VocalMouth $version" --notes-file notes.md
+          gh release create "v$version" out/*.jar --target "$GITHUB_SHA" --title "VocalMouth $version" --notes-file notes.md
