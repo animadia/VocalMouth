@@ -24,7 +24,7 @@ final class Library {
         Path folder = presets().preset(name);
         Files.createDirectories(folder);
         Settings.save();
-        if (!Mouths.save()) throw new IOException("mulut tidak bisa ditulis");
+        if (!Mouths.save()) throw new IOException("error.write");
         Files.copy(mouths(), folder.resolve(Presets.MOUTH), StandardCopyOption.REPLACE_EXISTING);
         Path model = folder.resolve(Presets.MODEL);
         if (Files.exists(MuzzleModel.file())) {
@@ -38,7 +38,7 @@ final class Library {
 
     static void load(String name) throws IOException {
         Path folder = presets().preset(name);
-        if (!Files.isDirectory(folder)) throw new IOException("preset tidak ada");
+        if (!Files.isDirectory(folder)) throw new IOException("error.no_preset");
         Path model = folder.resolve(Presets.MODEL);
         if (Files.isRegularFile(model)) MuzzleModel.check(model);
         Settings.loadPreset(folder.resolve(Presets.LOOK));

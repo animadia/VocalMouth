@@ -41,7 +41,7 @@ public final class Sync {
 
     static String status() {
         if (Minecraft.getInstance().getConnection() == null) return "";
-        return canSend.getAsBoolean() ? "" : " (server tanpa mod)";
+        return canSend.getAsBoolean() ? "" : " " + T.t("no_server");
     }
 
     static void tick() {

@@ -30,7 +30,7 @@ public final class EditScreen extends VmScreen {
     private boolean confirmFill;
 
     public EditScreen() {
-        super(Component.literal(Settings.furry ? "Edit: Furry" : "Edit: Mulut"));
+        super(Component.literal(T.t(Settings.furry ? "edit.title.furry" : "edit.title.mouth")));
     }
 
     // ----- tata letak -----
@@ -62,6 +62,10 @@ public final class EditScreen extends VmScreen {
     private String shapeName() {
         List<String> all = shapes();
         return all.get(Math.floorMod(shape, all.size()));
+    }
+
+    private static String label(String shape) {
+        return shape.equals("LAIN") ? T.t("shape.other") : shape.equals("DIAM") ? T.t("shape.idle") : shape;
     }
 
     // ----- piksel yang sedang diedit -----
@@ -117,20 +121,20 @@ public final class EditScreen extends VmScreen {
         if (furry && MuzzleModel.cubes.isEmpty()) MuzzleModel.loadBuiltIn();
         int x = left(), y = top();
         if (furry) {
-            stepper(() -> "Bagian: " + cube().name, x, y, d -> {
+            stepper(() -> T.t("part", cube().name), x, y, d -> {
                 part = Math.floorMod(part + d, MuzzleModel.cubes.size());
                 switched();
             });
-            stepper(() -> "Sisi: " + Muzzle.SIDES[side], x, y + 22, d -> {
+            stepper(() -> T.t("side", T.t("side." + side)), x, y + 22, d -> {
                 side = Math.floorMod(side + d, 6);
                 switched();
             });
         } else {
-            stepper(() -> "Bentuk: " + shapeName(), x, y, d -> {
+            stepper(() -> T.t("shape", label(shapeName())), x, y, d -> {
                 shape = Math.floorMod(shape + d, shapes().size());
                 switched();
             });
-            button(() -> "Set: " + Settings.who, x, y + 22, 150, () -> {
+            button(() -> T.t("set", T.t("who." + Settings.who)), x, y + 22, 150, () -> {
                 saveAll();
                 Settings.who = Settings.who.equals("cowo") ? "cewe" : "cowo";
                 Settings.save();
@@ -140,17 +144,17 @@ public final class EditScreen extends VmScreen {
         }
 
         int tools = paletteY() + 22;
-        button(() -> moving ? "Alat: Geser" : "Alat: Lukis", x, tools, 74, () -> moving = !moving);
-        button(() -> "Cermin: " + (mirror ? "ya" : "tidak"), x + 76, tools, 74, () -> mirror = !mirror);
-        button(() -> "Urungkan", x, tools + 22, 74, () -> {
+        button(() -> moving ? T.t("tool.move") : T.t("tool.paint"), x, tools, 74, () -> moving = !moving);
+        button(() -> T.t("mirror", T.t(mirror ? "yes" : "no")), x + 76, tools, 74, () -> mirror = !mirror);
+        button(() -> T.t("undo"), x, tools + 22, 74, () -> {
             if (!undo.isEmpty()) store(undo.pop());
         });
-        button(() -> "Kosongkan", x + 76, tools + 22, 74, () -> {
+        button(() -> T.t("clear"), x + 76, tools + 22, 74, () -> {
             remember();
             store(new int[columns() * rows()]);
         });
         if (furry) {
-            button(() -> confirmFill ? "Yakin? Klik lagi" : "Isi semua sisi", x, tools + 44, 150, () -> {
+            button(() -> confirmFill ? T.t("confirm") : T.t("fill_all"), x, tools + 44, 150, () -> {
                 confirmFill = !confirmFill;
                 if (confirmFill) return;
                 changed = true;
@@ -158,7 +162,7 @@ public final class EditScreen extends VmScreen {
                 MuzzleModel.rebuild();
             });
         } else {
-            button(() -> "Bentuk bawaan", x, tools + 44, 150, () -> {
+            button(() -> T.t("builtin_shape"), x, tools + 44, 150, () -> {
                 changed = true;
                 Mouths.reset(shapeName());
                 undo.clear();
@@ -168,28 +172,28 @@ public final class EditScreen extends VmScreen {
         // tengah: putar preview, warna sendiri
         int mid = width / 2 - 70;
         addRenderableWidget(new SettingSlider(mid, y + 132, 140, Math.round(turn), -10, 10, 1,
-                v -> "Putar: " + v, v -> turn = v));
+                v -> T.t("turn", v), v -> turn = v));
         if (furry) {
             addRenderableWidget(new SettingSlider(mid, y + 154, 140, Math.round(Talking.previewOpen * 10), 0, 10, 1,
-                    v -> "Buka mulut: " + v * 10 + "%", v -> Talking.previewOpen = v / 10f));
+                    v -> T.t("open_mouth", v * 10), v -> Talking.previewOpen = v / 10f));
         }
-        button(() -> "Pilih warna / pipet skin", mid, y + 176, 140,
+        button(() -> T.t("pick_color"), mid, y + 176, 140,
                 () -> Compat.open(new ColorScreen(this, color, picked -> color = picked)));
-        button(() -> "Save", mid, y + 210, 140, () -> Compat.open(new PresetScreen(new EditScreen())));
-        button(() -> "Kembali", mid, y + 232, 140, this::onClose);
+        button(() -> T.t("save"), mid, y + 210, 140, () -> Compat.open(new PresetScreen(new EditScreen())));
+        button(() -> T.t("back"), mid, y + 232, 140, this::onClose);
 
         if (furry) furryColumn(right(), y);
         else pixelColumn(right(), y);
     }
 
     private void pixelColumn(int x, int y) {
-        stepper(() -> "Naik/turun: " + Settings.y * .25f, x, y, d -> Settings.y = clamp(Settings.y + d, -8, 8));
-        stepper(() -> "Kiri/kanan: " + Settings.x * .25f, x, y + 22, d -> Settings.x = clamp(Settings.x + d, -8, 8));
-        EditBox word = new EditBox(font, x, y + 56, 150, 20, Component.literal("Kata khusus"));
+        stepper(() -> T.t("up_down") + ": " + Settings.y * .25f, x, y, d -> Settings.y = clamp(Settings.y + d, -8, 8));
+        stepper(() -> T.t("left_right") + ": " + Settings.x * .25f, x, y + 22, d -> Settings.x = clamp(Settings.x + d, -8, 8));
+        EditBox word = new EditBox(font, x, y + 56, 150, 20, Component.literal(T.t("word")));
         word.setMaxLength(8);
-        word.setHint(Component.literal("kata khusus baru"));
+        word.setHint(Component.literal(T.t("word.hint")));
         addRenderableWidget(word);
-        button(() -> "Tambah kata", x, y + 78, 150, () -> {
+        button(() -> T.t("word.add"), x, y + 78, 150, () -> {
             String value = word.getValue().strip().toLowerCase(Locale.ROOT);
             if (!value.matches("[a-z]{1,8}") || value.equals("diam") || value.equals("lain")) return;
             changed = true;
@@ -199,8 +203,8 @@ public final class EditScreen extends VmScreen {
             switched();
         });
         addRenderableWidget(new SettingSlider(x, y + 134, 150, Settings.size, 30, 150, 5,
-                v -> "Ukuran mulut: " + v + "%", v -> Settings.size = v));
-        button(() -> "Hapus kata ini", x, y + 100, 150, () -> {
+                v -> T.t("size", v), v -> Settings.size = v));
+        button(() -> T.t("word.delete"), x, y + 100, 150, () -> {
             String name = shapeName();
             if (!Mouths.words().contains(name)) return;
             changed = true;
@@ -211,17 +215,17 @@ public final class EditScreen extends VmScreen {
     }
 
     private void furryColumn(int x, int y) {
-        String[] names = {"X", "Y", "Z", "Lebar", "Tinggi", "Dalam"};
+        String[] names = {"X", "Y", "Z", T.t("width"), T.t("height"), T.t("depth")};
         for (int i = 0; i < 6; i++) {
             int axis = i;
             stepper(() -> names[axis] + ": " + value(axis), x, y + i * 22, d -> nudge(axis, d * .25));
         }
-        button(() -> "Lebar moncong atas 3/4", x, y + 134, 150, this::toggleWidth);
-        slider(x, y + 156, "I E lebar", Settings.ie, v -> Settings.ie = v);
-        slider(x, y + 178, "U O susut", Settings.uo, v -> Settings.uo = v);
-        slider(x, y + 200, "M lebar", Settings.m, v -> Settings.m = v);
-        slider(x, y + 222, "NG pendek", Settings.ng, v -> Settings.ng = v);
-        button(() -> "Kembalikan model bawaan", left(), paletteY() + 90, 150, () -> {
+        button(() -> T.t("upper_width"), x, y + 134, 150, this::toggleWidth);
+        slider(x, y + 156, T.t("scale.ie"), Settings.ie, v -> Settings.ie = v);
+        slider(x, y + 178, T.t("scale.uo"), Settings.uo, v -> Settings.uo = v);
+        slider(x, y + 200, T.t("scale.m"), Settings.m, v -> Settings.m = v);
+        slider(x, y + 222, T.t("scale.ng"), Settings.ng, v -> Settings.ng = v);
+        button(() -> T.t("builtin_model"), left(), paletteY() + 90, 150, () -> {
             changed = true;
             MuzzleModel.loadBuiltIn();
             part = 0;

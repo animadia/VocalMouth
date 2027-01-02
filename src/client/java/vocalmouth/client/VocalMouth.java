@@ -48,7 +48,7 @@ public final class VocalMouth {
     public static <S> LiteralArgumentBuilder<S> command(BiConsumer<S, Component> feedback) {
         LiteralArgumentBuilder<S> root = LiteralArgumentBuilder.literal("vm");
         root.then(LiteralArgumentBuilder.<S>literal("muat").executes(c -> {
-            feedback.accept(c.getSource(), Component.literal(Mouths.load() + " " + MuzzleModel.load()));
+            feedback.accept(c.getSource(), Component.literal(Mouths.load() + " " + T.t(MuzzleModel.load())));
             return 1;
         }));
         root.then(LiteralArgumentBuilder.<S>literal("tes")

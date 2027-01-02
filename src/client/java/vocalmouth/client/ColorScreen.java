@@ -22,7 +22,7 @@ final class ColorScreen extends VmScreen {
     private int dragging; // 0 tidak, 1 kotak, 2 pelangi, 3 skin, 4 muka
 
     ColorScreen(Screen parent, int start, IntConsumer done) {
-        super(Component.literal("Pilih warna"));
+        super(Component.literal(T.t("color")));
         this.parent = parent;
         this.done = done;
         color = start == 0 ? 0xFF8A1D0C : start;
@@ -42,7 +42,7 @@ final class ColorScreen extends VmScreen {
     @Override
     protected void init() {
         skin = SkinPixels.read();
-        String[] names = {"Merah", "Hijau", "Biru"};
+        String[] names = {T.t("red"), T.t("green"), T.t("blue")};
         for (int i = 0; i < 3; i++) {
             int shift = 16 - i * 8;
             String name = names[i];
@@ -63,11 +63,11 @@ final class ColorScreen extends VmScreen {
             rebuildLater = true;
         });
         addRenderableWidget(hex);
-        addRenderableWidget(Button.builder(Component.literal("Pakai warna ini"), b -> {
+        addRenderableWidget(Button.builder(Component.literal(T.t("color.use")), b -> {
             done.accept(color);
             onClose();
         }).pos(sliderX(), top() + 150).size(140, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Batal"), b -> onClose())
+        addRenderableWidget(Button.builder(Component.literal(T.t("cancel")), b -> onClose())
                 .pos(sliderX(), top() + 172).size(140, 20).build());
     }
 
@@ -186,10 +186,10 @@ final class ColorScreen extends VmScreen {
 
         graphics.fill(sliderX(), top() + 96, sliderX() + 140, top() + 140, color);
 
-        graphics.text(font, "Ambil dari skin (klik)", skinX(), top() - 12, 0xFFFFFFFF, true);
+        graphics.text(font, T.t("skin.pick"), skinX(), top() - 12, 0xFFFFFFFF, true);
         if (skin == null) skin = SkinPixels.read(); // skin unduhan datang belakangan
         if (skin == null) {
-            graphics.text(font, "Skin belum terbaca", skinX(), top() + 4, 0xFFFF8080, true);
+            graphics.text(font, T.t("skin.missing"), skinX(), top() + 4, 0xFFFF8080, true);
             return;
         }
         graphics.fill(skinX(), top(), skinX() + 128, top() + 128, 0xFF606060);

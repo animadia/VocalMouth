@@ -77,9 +77,9 @@ final class Workspace {
     /** Pojok kiri atas: tersimpan atau belum. Tengah atas: nama preset yang dipakai. */
     static void header(GuiGraphicsExtractor graphics, Font font, int width) {
         boolean ok = saved();
-        String state = ok ? "\u25cf Tersimpan" : "\u25cf Belum disimpan";
+        String state = "\u25cf " + (ok ? T.t("saved") : T.t("unsaved"));
         graphics.text(font, state, 4, 4, ok ? 0xFF6FE06F : 0xFFFFC94A, true);
-        String title = "Preset: " + (Settings.preset.isEmpty() ? "(belum ada)" : Settings.preset);
+        String title = T.t("preset", Settings.preset.isEmpty() ? T.t("preset.none") : Settings.preset);
         int x = Math.max(font.width(state) + 12, (width - font.width(title)) / 2);
         graphics.text(font, title, x, 4, 0xFFFFFFFF, true);
     }

@@ -15,7 +15,7 @@ final class PresetScreen extends VmScreen {
     private List<String> presets = List.of();
 
     PresetScreen(Screen parent) {
-        super(Component.literal("Save"));
+        super(Component.literal(T.t("save")));
         this.parent = parent;
     }
 
@@ -38,7 +38,7 @@ final class PresetScreen extends VmScreen {
         try {
             note = task.run();
         } catch (Exception e) {
-            note = "Gagal: " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+            note = T.t("failed", T.error(e));
         }
         confirm = "";
         rebuildWidgets();
@@ -75,54 +75,54 @@ final class PresetScreen extends VmScreen {
         if (preset < 0) select(Settings.preset);
         int x = width / 2 - 100;
 
-        add(presets.isEmpty() ? "(belum ada preset)" : selected(), x + 22, 0, 156, () -> {}).active = false;
+        add(presets.isEmpty() ? T.t("preset.empty") : selected(), x + 22, 0, 156, () -> {}).active = false;
         add("<", x, 0, 20, () -> move(-1));
         add(">", x + 180, 0, 20, () -> move(1));
-        add("Muat", x, 1, 99, () -> run(() -> {
-            if (selected().isEmpty()) return "Belum ada preset";
+        add(T.t("load"), x, 1, 99, () -> run(() -> {
+            if (selected().isEmpty()) return T.t("preset.missing");
             Library.load(selected());
-            return "Dimuat: " + selected();
+            return T.t("loaded", selected());
         }));
-        add(confirm.equals("save") ? "Yakin timpa?" : "Simpan", x + 101, 1, 99, () -> {
+        add(confirm.equals("save") ? T.t("overwrite") : T.t("store"), x + 101, 1, 99, () -> {
             if (selected().isEmpty()) run(this::saveNew);
             else twice("save", () -> {
                 Library.save(selected());
-                return "Disimpan ke " + selected();
+                return T.t("saved_to", selected());
             });
         });
 
-        EditBox box = new EditBox(font, x, top() + 2 * 22 + 6, 200, 20, Component.literal("Nama"));
+        EditBox box = new EditBox(font, x, top() + 2 * 22 + 6, 200, 20, Component.literal(T.t("name")));
         box.setMaxLength(32);
-        box.setHint(Component.literal("nama baru"));
+        box.setHint(Component.literal(T.t("name.hint")));
         box.setValue(name);
         box.setResponder(value -> name = value);
         addRenderableWidget(box);
-        add("Simpan sebagai baru", x, 4, 200, () -> run(this::saveNew));
-        add("Duplikat", x, 5, 99, () -> run(() -> {
-            if (selected().isEmpty()) return "Belum ada preset";
+        add(T.t("save_new"), x, 4, 200, () -> run(this::saveNew));
+        add(T.t("duplicate"), x, 5, 99, () -> run(() -> {
+            if (selected().isEmpty()) return T.t("preset.missing");
             var store = Library.presets();
             String copy = store.free(name.isBlank() ? selected() : name);
             store.duplicate(selected(), copy);
             select(copy);
-            return "Disalin ke " + copy;
+            return T.t("copied", copy);
         }));
-        add(confirm.equals("delete") ? "Yakin hapus?" : "Hapus", x + 101, 5, 99, () -> {
+        add(confirm.equals("delete") ? T.t("delete.confirm") : T.t("delete"), x + 101, 5, 99, () -> {
             if (selected().isEmpty()) return;
             twice("delete", () -> {
                 String gone = selected();
                 Library.presets().delete(gone);
                 if (gone.equals(Settings.preset)) Workspace.forget();
                 preset = 0;
-                return "Dihapus: " + gone;
+                return T.t("deleted", gone);
             });
         });
-        add("Buka folder preset", x, 6, 200, () -> run(() -> {
+        add(T.t("folder.preset"), x, 6, 200, () -> run(() -> {
             Folders.open(Library.presets().presetFolder());
-            return "Folder preset dibuka";
+            return T.t("folder.preset.opened");
         }));
 
         if (!note.isEmpty()) add(note, x - 50, 7, 300, () -> {}).active = false;
-        add("Kembali", x + 25, 8, 150, this::onClose);
+        add(T.t("back"), x + 25, 8, 150, this::onClose);
     }
 
     private String saveNew() throws Exception {
@@ -130,7 +130,7 @@ final class PresetScreen extends VmScreen {
         Library.save(fresh);
         select(fresh);
         name = "";
-        return "Disimpan ke " + fresh;
+        return T.t("saved_to", fresh);
     }
 
     @Override

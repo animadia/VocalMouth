@@ -100,7 +100,8 @@ public final class MouthLayer extends RenderLayer<AvatarRenderState, PlayerModel
             case U -> .5f;
             default -> .3f;
         };
-        float target = voice >= 0 ? spoken : id.equals(Talking.previewPlayer) ? Talking.previewOpen : shape.open;
+        float target = voice >= 0 ? spoken : id.equals(Talking.previewPlayer) ? Talking.previewOpen
+                : frame != null ? frame.open() : shape.open;
         long now = System.currentTimeMillis();
         Motion motion = motions.computeIfAbsent(id, key -> new Motion());
         motion.open += (target - motion.open) * (float) (1 - Math.exp(-(now - motion.last) / (voice >= 0 ? 25.0 : 50.0)));

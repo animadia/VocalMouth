@@ -23,17 +23,17 @@ public final class SettingsScreen extends VmScreen {
         column = 0;
         row = 0;
         // kolom kiri: berlaku untuk kedua mode
-        toggle(() -> "Mode: " + (Settings.furry ? "Furry" : "Mulut"), () -> {
+        toggle(() -> T.t("mode", modeName()), () -> {
             Settings.furry = !Settings.furry;
             Settings.save();
             confirmDefault = false;
             rebuildWidgets();
         });
-        toggle(() -> "Gerak dari chat: " + onOff(Settings.chat), () -> Settings.chat = !Settings.chat);
-        toggle(() -> "Gerak dari Voice Chat: " + onOff(Settings.voice), () -> Settings.voice = !Settings.voice);
-        slider(Settings.sensitivity, 1, 10, 1, v -> "Sensitivitas: " + v, v -> Settings.sensitivity = v);
-        slider(Settings.speed, 140, 500, 20, v -> "Suku kata: " + v + " ms", v -> Settings.speed = v);
-        toggle(() -> "Bagikan ke pemain: " + onOff(Settings.share) + Sync.status(), () -> Settings.share = !Settings.share);
+        toggle(() -> T.t("chat", onOff(Settings.chat)), () -> Settings.chat = !Settings.chat);
+        toggle(() -> T.t("voice", onOff(Settings.voice)), () -> Settings.voice = !Settings.voice);
+        slider(Settings.sensitivity, 1, 10, 1, v -> T.t("sensitivity", v), v -> Settings.sensitivity = v);
+        slider(Settings.speed, 140, 500, 20, v -> T.t("speed", v), v -> Settings.speed = v);
+        toggle(() -> T.t("share", onOff(Settings.share)) + Sync.status(), () -> Settings.share = !Settings.share);
         mic = add(micStatus(), left(), 150, () -> {
             Settings.vowels = !Settings.vowels;
             Settings.save();
@@ -44,29 +44,29 @@ public final class SettingsScreen extends VmScreen {
         column = 1;
         row = 0;
         if (Settings.furry) {
-            slider(Settings.upper, 0, 12, 1, v -> "Buka atas: " + v + "\u00b0", v -> Settings.upper = v);
-            slider(Settings.lower, 0, 90, 5, v -> "Buka bawah: " + v + "\u00b0", v -> Settings.lower = v);
-            step("Maju atas", () -> "" + Settings.z1 * .25f, d -> Settings.z1 = clamp(Settings.z1 + d, -8, 8));
-            step("Maju bawah", () -> "" + Settings.z2 * .25f, d -> Settings.z2 = clamp(Settings.z2 + d, -8, 8));
-            add("Edit Furry", left(), 150, () -> Compat.open(new EditScreen()));
+            slider(Settings.upper, 0, 12, 1, v -> T.t("upper", v), v -> Settings.upper = v);
+            slider(Settings.lower, 0, 90, 5, v -> T.t("lower", v), v -> Settings.lower = v);
+            step(T.t("upper_forward"), () -> "" + Settings.z1 * .25f, d -> Settings.z1 = clamp(Settings.z1 + d, -8, 8));
+            step(T.t("lower_forward"), () -> "" + Settings.z2 * .25f, d -> Settings.z2 = clamp(Settings.z2 + d, -8, 8));
+            add(T.t("edit.furry"), left(), 150, () -> Compat.open(new EditScreen()));
             row++;
             add("Blockbench", left(), 150, () -> Compat.open(new BlockbenchScreen()));
         } else {
-            toggle(() -> "Set mulut: " + Settings.who, () -> {
+            toggle(() -> T.t("set", T.t("who." + Settings.who)), () -> {
                 Settings.who = Settings.who.equals("cowo") ? "cewe" : "cowo";
                 Mouths.load();
             });
-            step("Naik/turun", () -> "" + Settings.y * .25f, d -> Settings.y = clamp(Settings.y + d, -8, 8));
-            step("Kiri/kanan", () -> "" + Settings.x * .25f, d -> Settings.x = clamp(Settings.x + d, -8, 8));
-            toggle(() -> "Di depan lapisan luar: " + onOff(Settings.front), () -> Settings.front = !Settings.front);
-            add("Edit Mulut", left(), 150, () -> Compat.open(new EditScreen()));
+            step(T.t("up_down"), () -> "" + Settings.y * .25f, d -> Settings.y = clamp(Settings.y + d, -8, 8));
+            step(T.t("left_right"), () -> "" + Settings.x * .25f, d -> Settings.x = clamp(Settings.x + d, -8, 8));
+            toggle(() -> T.t("front", onOff(Settings.front)), () -> Settings.front = !Settings.front);
+            add(T.t("edit.mouth"), left(), 150, () -> Compat.open(new EditScreen()));
         }
 
         row = 7;
         column = 0;
-        add("Save", left(), 150, () -> Compat.open(new PresetScreen(new SettingsScreen())));
+        add(T.t("save"), left(), 150, () -> Compat.open(new PresetScreen(new SettingsScreen())));
         column = 1;
-        add(confirmDefault ? "Yakin? Klik lagi" : "Default " + (Settings.furry ? "Furry" : "Mulut"), left(), 150, () -> {
+        add(confirmDefault ? T.t("confirm") : T.t("default", modeName()), left(), 150, () -> {
             if (confirmDefault) {
                 Settings.defaults();
                 if (Settings.furry) {
@@ -82,24 +82,24 @@ public final class SettingsScreen extends VmScreen {
 
         // baris bawah: teks tes
         int wide = width / 2 - 203;
-        EditBox input = new EditBox(font, wide, top() + 9 * 22, 406, 20, Component.literal("Teks tes"));
+        EditBox input = new EditBox(font, wide, top() + 9 * 22, 406, 20, Component.literal(T.t("test_text")));
         input.setMaxLength(200);
         input.setValue(Settings.text);
         input.setResponder(value -> Settings.text = value);
         addRenderableWidget(input);
         row = 10;
-        add("Tes", wide, 132, () -> {
+        add(T.t("test"), wide, 132, () -> {
             var self = minecraft.player;
             if (self != null) Talking.say(self.getUUID(), Settings.text);
         });
-        add("Kirim ke chat", wide + 137, 132, () -> {
+        add(T.t("send_chat"), wide + 137, 132, () -> {
             var self = minecraft.player;
             String message = Settings.text.strip();
             if (self == null || message.isEmpty() || message.startsWith("/")) return;
             self.connection.sendChat(message);
             Talking.say(self.getUUID(), message);
         });
-        add("Selesai", wide + 274, 132, this::onClose);
+        add(T.t("done"), wide + 274, 132, this::onClose);
     }
 
     @Override
@@ -121,7 +121,7 @@ public final class SettingsScreen extends VmScreen {
     }
 
     private String micStatus() {
-        String mode = "Vokal suara: " + onOff(Settings.vowels);
+        String mode = T.t("vowels", onOff(Settings.vowels));
         var self = minecraft.player;
         if (Talking.lastHeard == 0 || self == null) return mode;
         var shape = Talking.voiceShape(self.getUUID());
@@ -175,8 +175,12 @@ public final class SettingsScreen extends VmScreen {
         return Math.max(min, Math.min(max, v));
     }
 
+    private static String modeName() {
+        return T.t(Settings.furry ? "mode.furry" : "mode.mouth");
+    }
+
     private static String onOff(boolean b) {
-        return b ? "Nyala" : "Mati";
+        return b ? T.t("on") : T.t("off");
     }
 
     @Override

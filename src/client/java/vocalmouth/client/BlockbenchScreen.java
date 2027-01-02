@@ -35,7 +35,7 @@ final class BlockbenchScreen extends VmScreen {
         try {
             note = task.run();
         } catch (Exception e) {
-            note = "Gagal: " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+            note = T.t("failed", T.error(e));
         }
         rebuildWidgets();
     }
@@ -49,13 +49,13 @@ final class BlockbenchScreen extends VmScreen {
         models = Library.presets().models();
         int x = width / 2 - 100;
 
-        add("Edit moncong di Blockbench", x, 0, 200, () -> run(() -> {
+        add(T.t("bb.edit"), x, 0, 200, () -> run(() -> {
             MuzzleModel.ensureFile();
             Folders.open(MuzzleModel.file());
-            return "Simpan di Blockbench, model di game ikut berubah";
+            return T.t("bb.saved_hint");
         }));
 
-        add(models.isEmpty() ? "(folder model kosong)" : file(), x + 22, 1, 156, () -> {}).active = false;
+        add(models.isEmpty() ? T.t("bb.empty") : file(), x + 22, 1, 156, () -> {}).active = false;
         add("<", x, 1, 20, () -> {
             model--;
             rebuildWidgets();
@@ -64,27 +64,27 @@ final class BlockbenchScreen extends VmScreen {
             model++;
             rebuildWidgets();
         });
-        add("Pakai model ini", x, 2, 200, () -> run(() -> {
-            if (file().isEmpty()) return "Taruh file .bbmodel di folder model";
+        add(T.t("bb.use"), x, 2, 200, () -> run(() -> {
+            if (file().isEmpty()) return T.t("bb.put");
             Library.use(file());
-            return "Dipakai: " + file();
+            return T.t("bb.using", file());
         }));
-        add("Buka folder model", x, 3, 99, () -> run(() -> {
+        add(T.t("bb.folder"), x, 3, 99, () -> run(() -> {
             Folders.open(Library.presets().modelFolder());
-            return "Folder model dibuka";
+            return T.t("bb.folder.opened");
         }));
-        add("Muat ulang", x + 101, 3, 99, () -> run(() -> MuzzleModel.load()));
+        add(T.t("bb.reload"), x + 101, 3, 99, () -> run(() -> T.t(MuzzleModel.load())));
 
-        EditBox box = new EditBox(font, x, top() + 4 * 22 + 6, 200, 20, Component.literal("Nama ekspor"));
+        EditBox box = new EditBox(font, x, top() + 4 * 22 + 6, 200, 20, Component.literal(T.t("bb.export_name")));
         box.setMaxLength(32);
-        box.setHint(Component.literal("nama file ekspor"));
+        box.setHint(Component.literal(T.t("bb.export_hint")));
         box.setValue(name);
         box.setResponder(value -> name = value);
         addRenderableWidget(box);
-        add("Ekspor model sekarang", x, 6, 200, () -> run(() -> "Diekspor: " + Library.export(name)));
+        add(T.t("bb.export"), x, 6, 200, () -> run(() -> T.t("bb.exported", Library.export(name))));
 
-        add(note.isEmpty() ? MuzzleModel.status : note, x - 50, 7, 300, () -> {}).active = false;
-        add("Kembali", x + 25, 8, 150, this::onClose);
+        add(note.isEmpty() ? T.t(MuzzleModel.status) : note, x - 50, 7, 300, () -> {}).active = false;
+        add(T.t("back"), x + 25, 8, 150, this::onClose);
     }
 
     @Override

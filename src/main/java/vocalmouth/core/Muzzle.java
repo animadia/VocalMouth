@@ -99,7 +99,7 @@ public final class Muzzle {
 
         List<Cube> out = new ArrayList<>();
         for (Object node : list(root.get("outliner"))) walk(node, 0, elements, groupNames, textures, out);
-        if (out.isEmpty()) throw new IllegalArgumentException("Tidak ada kubus di grup1 atau grup2");
+        if (out.isEmpty()) throw new IllegalArgumentException("error.no_cubes");
         return out;
     }
 

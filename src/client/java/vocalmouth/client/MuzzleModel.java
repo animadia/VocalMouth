@@ -14,7 +14,8 @@ import vocalmouth.core.Muzzle;
 public final class MuzzleModel {
     public static List<Muzzle.Cube> cubes = List.of();
     public static volatile List<Muzzle.Quad> quads = List.of();
-    public static String status = "";
+    /** Kunci terjemahan, diterjemahkan saat ditampilkan. */
+    public static String status = "muzzle.builtin";
     private static List<Muzzle.Quad> fallback;
 
     private static String stamp = "";
@@ -42,22 +43,22 @@ public final class MuzzleModel {
                 return read();
             } catch (IOException | RuntimeException e) {
                 loadBuiltIn();
-                return status = "Moncong: file rusak, pakai bawaan";
+                return status = "muzzle.broken";
             }
         }
         loadBuiltIn();
-        return status = "Moncong: bawaan";
+        return status = "muzzle.builtin";
     }
 
     private static String read() throws IOException {
         String text = check(file());
         use(Muzzle.load(text));
-        return status = Muzzle.rotatedFolder(text) ? "Moncong: rotasi folder diabaikan, putar kubusnya" : "Moncong: file sendiri";
+        return status = Muzzle.rotatedFolder(text) ? "muzzle.folder_turn" : "muzzle.own";
     }
 
     /** Isi file kalau bisa dipakai sebagai moncong; melempar kalau tidak. */
     static String check(Path path) throws IOException {
-        if (Files.size(path) > 4_000_000) throw new IOException("file lebih dari 4 MB");
+        if (Files.size(path) > 4_000_000) throw new IOException("error.too_big");
         String text = Files.readString(path);
         Muzzle.load(text);
         return text;
@@ -75,7 +76,7 @@ public final class MuzzleModel {
         try {
             read();
         } catch (IOException | RuntimeException e) {
-            status = "Moncong: file belum bisa dibaca, model lama dipakai";
+            status = "muzzle.unreadable";
         }
     }
 
@@ -123,7 +124,7 @@ public final class MuzzleModel {
             }
             Files.writeString(file(), Muzzle.save(cubes));
             stamp = stamp();
-            status = "Moncong: file sendiri";
+            status = "muzzle.own";
             return true;
         } catch (IOException | RuntimeException e) {
             return false;

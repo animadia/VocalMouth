@@ -145,7 +145,7 @@ public final class Mouths {
         WORDS.clear();
         offsetX = offsetY = 0;
         Path file = VocalMouth.configDir.resolve("vocalmouth.json");
-        if (!Files.exists(file)) return "Belum ada config/vocalmouth.json, memakai mulut bawaan.";
+        if (!Files.exists(file)) return T.t("config.none");
         try {
             JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
             JsonObject set = root.getAsJsonObject("D").getAsJsonObject(Settings.who);
@@ -169,9 +169,9 @@ public final class Mouths {
                 if (cfg.has("x")) offsetX = cfg.get("x").getAsFloat();
                 if (cfg.has("y")) offsetY = cfg.get("y").getAsFloat();
             }
-            return "Config dimuat (" + Settings.who + ").";
+            return T.t("config.loaded", T.t("who." + Settings.who));
         } catch (IOException | RuntimeException e) {
-            return "Config rusak: " + e.getMessage();
+            return T.t("config.broken", String.valueOf(e.getMessage()));
         }
     }
 }

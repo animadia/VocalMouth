@@ -72,7 +72,7 @@ public final class Presets {
 
     public Path preset(String name) throws IOException {
         String safe = clean(name);
-        if (safe.isEmpty()) throw new IOException("nama kosong");
+        if (safe.isEmpty()) throw new IOException("error.empty_name");
         return presets.resolve(safe);
     }
 
@@ -95,8 +95,8 @@ public final class Presets {
 
     public void duplicate(String from, String to) throws IOException {
         Path source = preset(from), target = preset(to);
-        if (!Files.isDirectory(source)) throw new IOException("preset tidak ada");
-        if (Files.exists(target)) throw new IOException("nama sudah dipakai");
+        if (!Files.isDirectory(source)) throw new IOException("error.no_preset");
+        if (Files.exists(target)) throw new IOException("error.name_used");
         Files.createDirectories(target);
         for (String file : FILES) {
             if (Files.isRegularFile(source.resolve(file))) Files.copy(source.resolve(file), target.resolve(file));
@@ -108,7 +108,7 @@ public final class Presets {
         Path folder = preset(name);
         for (String file : FILES) Files.deleteIfExists(folder.resolve(file));
         try (DirectoryStream<Path> left = Files.newDirectoryStream(folder)) {
-            if (left.iterator().hasNext()) throw new IOException("folder berisi file lain, tidak dihapus");
+            if (left.iterator().hasNext()) throw new IOException("error.other_files");
         }
         Files.delete(folder);
     }
@@ -116,7 +116,7 @@ public final class Presets {
     /** Menyalin file preset ke file aktif. File aktif lama disimpan sebagai .bak. */
     public static void restore(Path from, Path active) throws IOException {
         if (!Files.isRegularFile(from)) return;
-        if (Files.size(from) > 4_000_000) throw new IOException("file lebih dari 4 MB");
+        if (Files.size(from) > 4_000_000) throw new IOException("error.too_big");
         if (Files.exists(active)) {
             Files.copy(active, active.resolveSibling(active.getFileName() + ".bak"), StandardCopyOption.REPLACE_EXISTING);
         }
